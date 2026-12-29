@@ -4,10 +4,11 @@
    (MP4 si el navegador lo soporta; si no, WebM).
    ========================================================= */
 const COLORS = {
-  verde: { name: "Verde lima", nameEn: "Lime green", hex: "#C6F135", bright: "#C6F135", on: "#0E1116", img: "assets/img/social/verde.jpg" },
-  azul:  { name: "Azul rey", nameEn: "Royal blue", hex: "#2E6BE6", bright: "#9CBAFF", on: "#FFFFFF", img: "assets/img/social/azul.jpg" },
-  rosa:  { name: "Rosa fucsia", nameEn: "Fuchsia pink", hex: "#E31C79", bright: "#FF8FC4", on: "#FFFFFF", img: "assets/img/social/rosa.jpg" },
-  navy:  { name: "Azul marino", nameEn: "Navy", hex: "#1E2A44", bright: "#B7C6FF", on: "#FFFFFF", img: "assets/img/social/navy.jpg" }
+  verde: { name: "Verde lima", nameEn: "Lime green", hex: "#C6F135", bright: "#C6F135", on: "#0E1116", img: "assets/img/verde.jpg" },
+  azul:  { name: "Azul rey", nameEn: "Royal blue", hex: "#2E6BE6", bright: "#9CBAFF", on: "#FFFFFF", img: "assets/img/azul.jpg" },
+  rosa:  { name: "Rosa fucsia", nameEn: "Fuchsia pink", hex: "#E31C79", bright: "#FF8FC4", on: "#FFFFFF", img: "assets/img/rosa.jpg" },
+  navy:  { name: "Azul marino", nameEn: "Navy", hex: "#1E2A44", bright: "#B7C6FF", on: "#FFFFFF", img: "assets/img/navy.jpg" },
+  negro: { name: "Negro", nameEn: "Black", hex: "#141518", bright: "#C9CDD4", on: "#FFFFFF", img: "assets/img/negro.jpg" }
 };
 
 /* Tres versiones de copy por idioma: mismo producto, distintos ganchos */
@@ -78,7 +79,7 @@ const I18N = {
     "ui.title": "Reels por color",
     "ui.subtitle": "Genera el video en el formato que necesites con el color del producto elegido.",
     "ui.color": "Color del producto",
-    "color.verde": "Verde lima", "color.azul": "Azul rey", "color.rosa": "Rosa fucsia", "color.navy": "Azul marino",
+    "color.verde": "Verde lima", "color.azul": "Azul rey", "color.rosa": "Rosa fucsia", "color.navy": "Azul marino", "color.negro": "Negro",
     "ui.source": "Fuente visual", "src.video": "Video de campaña", "src.fotos": "Fotos del producto",
       "ui.format": "Formato",
     "format.reels": "Reels / TikTok / Stories", "format.feed": "Feed Instagram",
@@ -115,7 +116,7 @@ const I18N = {
     "ui.title": "Reels by color",
     "ui.subtitle": "Generate the video in the format you need with the chosen product color.",
     "ui.color": "Product color",
-    "color.verde": "Lime green", "color.azul": "Royal blue", "color.rosa": "Fuchsia pink", "color.navy": "Navy",
+    "color.verde": "Lime green", "color.azul": "Royal blue", "color.rosa": "Fuchsia pink", "color.navy": "Navy", "color.negro": "Black",
     "ui.source": "Visual source", "src.video": "Campaign video", "src.fotos": "Product photos",
       "ui.format": "Format",
     "format.reels": "Reels / TikTok / Stories", "format.feed": "Instagram feed",
@@ -473,7 +474,8 @@ function drawPhotoFrame(u, pad, copy) {
   const portrait = W <= H;
   const story = H / W > 1.6;
   const keys = Object.keys(COLORS);
-  const idx = Math.floor(performance.now() / 2600) % keys.length;
+  const start = keys.indexOf(state.color);
+  const idx = (start + Math.floor(performance.now() / 2600)) % keys.length;
   const key = keys[idx];
   const cTheme = COLORS[key];
   const img = productImgs[key];
@@ -526,7 +528,7 @@ function drawPhotoFrame(u, pad, copy) {
   }
   ctx.restore();
 
-  drawBrand(pad, 110 * u, u, "#FFFFFF", cTheme.hex);
+  drawBrand(pad, 110 * u, u, "#FFFFFF", cTheme.bright);
   drawVersionBadge(copy.badge, W - pad, 110 * u, u);
 
   if (portrait) {

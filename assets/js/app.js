@@ -22,7 +22,8 @@ const CONFIG = {
     verde: { name: "Verde lima", hex: "#C6F135", img: "assets/img/verde.jpg" },
     azul:  { name: "Azul rey",   hex: "#2E6BE6", img: "assets/img/azul.jpg" },
     rosa:  { name: "Rosa fucsia", hex: "#E31C79", img: "assets/img/rosa.jpg" },
-    navy:  { name: "Azul marino", hex: "#1E2A44", img: "assets/img/navy.jpg" }
+    navy:  { name: "Azul marino", hex: "#1E2A44", img: "assets/img/navy.jpg" },
+    negro: { name: "Negro", hex: "#141518", img: "assets/img/negro.jpg" }
   }
 };
 

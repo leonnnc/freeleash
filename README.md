@@ -1,6 +1,6 @@
 # Free Leash · tienda + panel + estudio de reels
 
-Sitio estático (HTML, CSS y JavaScript, sin build ni dependencias) para vender la correa de cintura **Free Leash 3 en 1** (bolso + correa corta + correa larga elástica 57–110 cm) en cuatro colores.
+Sitio estático (HTML, CSS y JavaScript, sin build ni dependencias) para vender la correa de cintura **Free Leash 3 en 1** (bolso + correa corta + correa larga elástica 57–110 cm) en cinco colores.
 
 Incluye tres páginas:
 
@@ -27,8 +27,7 @@ index.html · panel.html · reels.html
 assets/
   css/    styles.css (tienda) · panel.css · reels.css
   js/     app.js (tienda) · analytics.js · panel.js · reels.js
-  img/    verde.jpg azul.jpg rosa.jpg navy.jpg        → fotos de la tienda
-  img/social/  mismas 4 referencias en versión estudio → fotos de los reels
+  img/    verde.jpg azul.jpg rosa.jpg navy.jpg negro.jpg → fotos del producto (tienda y reels)
   video/  hero.mp4 (portada, 6 MB) · campana-1.mp4 · campana-2.mp4 · pósters
 ```
 
@@ -81,7 +80,7 @@ La geolocalización aproximada usa [ipwho.is](https://ipwho.is) y falla en silen
 | Ajuste | Dónde | Notas |
 |---|---|---|
 | Formatos | `reels.html` (`data-ratio`) | 9:16 1080×1920 · 4:5 1080×1350 · 1:1 1080×1080 · 16:9 1920×1080 |
-| Fuente visual | `state.source` | `video` (campaña) o `fotos` (packshots de `img/social/`, rotando los 4 colores) |
+| Fuente visual | `state.source` | `video` (campaña) o `fotos` (packshots de `img/`, rotando los 5 colores desde el elegido) |
 | Versiones | `VERSIONS` | V1 directo, V2 problema (panel de color), V3 beneficio (píldoras) |
 | Idiomas | `VERSIONS.es` / `VERSIONS.en` + `I18N` | Interfaz y copy; se recuerda en `fl_reels_lang` |
 | Duración | selector | 6, 10 o 15 s (grabación en tiempo real) |
@@ -98,7 +97,7 @@ La geolocalización aproximada usa [ipwho.is](https://ipwho.is) y falla en silen
 | Precio anterior | $29.95 | `CONFIG.compareAt` |
 | Ubicación de la tienda | Miami, FL | `CONFIG.store` |
 | Pasarela de pago | **sin conectar**: el pedido no cobra nada | `assets/js/app.js` (`checkoutForm`) |
-| Fotos de producto | derivadas del material de campaña; `img/social/` son generadas | `assets/img/` |
+| Fotos de producto | fotos reales del producto en cinco colores | `assets/img/` |
 
 ## Publicar en GitHub Pages
 
@@ -110,4 +109,4 @@ El repositorio es público, así que basta con **Settings → Pages → Source: 
 - Sin backend no hay pedidos guardados ni stock: el carrito vive en `localStorage`.
 - El panel de visitas solo agrega datos con un colector configurado.
 - Los reels se graban en tiempo real: 10 s de video = 10 s de espera, con la pestaña visible. Los videos de campaña traen subtítulos en inglés quemados.
-- Las fotos de `img/social/` son generadas por IA a partir del material de campaña: el diseño del producto se mantiene, pero pueden diferir en detalles mínimos.
+- Los cinco colores disponibles son verde lima, azul rey, rosa fucsia, azul marino y negro, con una foto real por color.
