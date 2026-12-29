@@ -24,9 +24,13 @@
       <span class="brand__text">Free<em>Leash</em></span>
     </a>
     <nav class="topnav" aria-label="Secciones">
-      <a href="panel.html">Panel</a>
+      <a href="panel.html" data-i18n="nav.panel">Panel</a>
       <a href="reels.html" aria-current="page">Reels</a>
-      <a href="index.html">Ver tienda</a>
+      <a href="index.html" data-i18n="nav.shop">Ver tienda</a>
+      <div class="lang" id="langSwitch" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="es" aria-pressed="true">ES</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
     </nav>
   </div>
 </header>
@@ -40,95 +44,89 @@
       <div class="stage__progress" id="progress" hidden><span></span></div>
     </div>
     <div class="stage__bar">
-      <button class="btn btn--ghost" type="button" id="previewBtn">Reproducir vista previa</button>
+      <button class="btn btn--ghost" type="button" id="previewBtn" data-i18n="btn.preview">Reproducir vista previa</button>
       <span class="stage__hint" id="recordHint"></span>
     </div>
   </section>
 
   <aside class="controls">
     <header class="controls__head">
-      <h1>Reels por color</h1>
-      <p>Genera el video en el formato que necesites con el color del producto elegido.</p>
+      <h1 data-i18n="ui.title">Reels por color</h1>
+      <p data-i18n="ui.subtitle">Genera el video en el formato que necesites con el color del producto elegido.</p>
     </header>
 
     <fieldset class="group">
-      <legend>Color del producto</legend>
+      <legend data-i18n="ui.color">Color del producto</legend>
       <div class="swatches" id="swatches">
-        <button type="button" class="sw" data-color="verde" style="--sw:#C6F135" aria-pressed="true"><span></span>Verde lima</button>
-        <button type="button" class="sw" data-color="azul" style="--sw:#2E6BE6" aria-pressed="false"><span></span>Azul rey</button>
-        <button type="button" class="sw" data-color="rosa" style="--sw:#E31C79" aria-pressed="false"><span></span>Rosa fucsia</button>
-        <button type="button" class="sw" data-color="navy" style="--sw:#1E2A44" aria-pressed="false"><span></span>Azul marino</button>
+        <button type="button" class="sw" data-color="verde" style="--sw:#C6F135" aria-pressed="true"><span></span><em data-i18n="color.verde">Verde lima</em></button>
+        <button type="button" class="sw" data-color="azul" style="--sw:#2E6BE6" aria-pressed="false"><span></span><em data-i18n="color.azul">Azul rey</em></button>
+        <button type="button" class="sw" data-color="rosa" style="--sw:#E31C79" aria-pressed="false"><span></span><em data-i18n="color.rosa">Rosa fucsia</em></button>
+        <button type="button" class="sw" data-color="navy" style="--sw:#1E2A44" aria-pressed="false"><span></span><em data-i18n="color.navy">Azul marino</em></button>
       </div>
     </fieldset>
 
     <fieldset class="group">
-      <legend>Formato</legend>
+      <legend data-i18n="ui.format">Formato</legend>
       <div class="ratios" id="ratios">
-        <button type="button" class="chip is-active" data-ratio="9:16" data-w="1080" data-h="1920">9:16 <small>Reels / TikTok / Stories</small></button>
-        <button type="button" class="chip" data-ratio="4:5" data-w="1080" data-h="1350">4:5 <small>Feed Instagram</small></button>
-        <button type="button" class="chip" data-ratio="1:1" data-w="1080" data-h="1080">1:1 <small>Feed cuadrado</small></button>
-        <button type="button" class="chip" data-ratio="16:9" data-w="1920" data-h="1080">16:9 <small>YouTube / Web</small></button>
+        <button type="button" class="chip is-active" data-ratio="9:16" data-w="1080" data-h="1920">9:16 <small data-i18n="format.reels">Reels / TikTok / Stories</small></button>
+        <button type="button" class="chip" data-ratio="4:5" data-w="1080" data-h="1350">4:5 <small data-i18n="format.feed">Feed Instagram</small></button>
+        <button type="button" class="chip" data-ratio="1:1" data-w="1080" data-h="1080">1:1 <small data-i18n="format.square">Feed cuadrado</small></button>
+        <button type="button" class="chip" data-ratio="16:9" data-w="1920" data-h="1080">16:9 <small data-i18n="format.wide">YouTube / Web</small></button>
       </div>
     </fieldset>
 
     <fieldset class="group">
-      <legend>Versión del copy</legend>
+      <legend data-i18n="ui.version">Versión del copy</legend>
       <div class="versions" id="versions">
-        <button type="button" class="ver is-active" data-version="v1" aria-pressed="true">V1<small>Directo</small></button>
-        <button type="button" class="ver" data-version="v2" aria-pressed="false">V2<small>Problema</small></button>
-        <button type="button" class="ver" data-version="v3" aria-pressed="false">V3<small>Beneficio</small></button>
+        <button type="button" class="ver is-active" data-version="v1" aria-pressed="true">V1<small id="verLabel1">Directo</small></button>
+        <button type="button" class="ver" data-version="v2" aria-pressed="false">V2<small id="verLabel2">Problema</small></button>
+        <button type="button" class="ver" data-version="v3" aria-pressed="false">V3<small id="verLabel3">Beneficio</small></button>
       </div>
       <p class="verhint" id="versionHint"></p>
-      <label class="field">Titular propio (opcional)
-        <textarea id="headlineInput" rows="2" placeholder="Escribe otro gancho. Enter para partir la línea."></textarea>
+      <label class="field"><span data-i18n="ui.headline">Titular propio (opcional)</span>
+        <textarea id="headlineInput" rows="2" data-i18n-placeholder="ui.headlinePlaceholder" placeholder="Escribe otro gancho. Enter para partir la línea."></textarea>
       </label>
     </fieldset>
 
     <div class="row2">
       <fieldset class="group">
-        <legend>Plantilla</legend>
+        <legend data-i18n="ui.template">Plantilla</legend>
         <select id="template">
-          <option value="oferta">Oferta con precio</option>
-          <option value="manos">Manos libres</option>
-          <option value="producto">Solo producto</option>
+          <option value="oferta" data-i18n="tpl.oferta">Oferta con precio</option>
+          <option value="manos" data-i18n="tpl.manos">Manos libres</option>
+          <option value="producto" data-i18n="tpl.producto">Solo producto</option>
         </select>
       </fieldset>
       <fieldset class="group">
-        <legend>Duración</legend>
+        <legend data-i18n="ui.duration">Duración</legend>
         <select id="duration">
-          <option value="6">6 segundos</option>
-          <option value="10" selected>10 segundos</option>
-          <option value="15">15 segundos</option>
+          <option value="6" data-i18n="dur.6">6 segundos</option>
+          <option value="10" selected data-i18n="dur.10">10 segundos</option>
+          <option value="15" data-i18n="dur.15">15 segundos</option>
         </select>
       </fieldset>
     </div>
 
     <fieldset class="group">
-      <legend>Clip de fondo</legend>
+      <legend data-i18n="ui.clip">Clip de fondo</legend>
       <select id="clip">
-        <option value="assets/video/campana-1.mp4">Campaña 1 · paseo</option>
-        <option value="assets/video/campana-2.mp4">Campaña 2 · producto</option>
+        <option value="assets/video/campana-1.mp4" data-i18n="clip.1">Campaña 1 · paseo</option>
+        <option value="assets/video/campana-2.mp4" data-i18n="clip.2">Campaña 2 · producto</option>
       </select>
     </fieldset>
 
     <div class="actions">
-      <button class="btn btn--lime btn--big" type="button" id="recordBtn">Grabar y descargar reel</button>
-      <button class="btn btn--dark btn--big" type="button" id="recordAllBtn">Grabar las 3 versiones</button>
-      <button class="btn btn--ghost" type="button" id="posterBtn">Descargar portada PNG</button>
-      <button class="btn btn--ghost" type="button" id="copyBtn">Copiar texto del post</button>
+      <button class="btn btn--lime btn--big" type="button" id="recordBtn" data-i18n="btn.record">Grabar y descargar reel</button>
+      <button class="btn btn--dark btn--big" type="button" id="recordAllBtn" data-i18n="btn.recordAll">Grabar las 3 versiones</button>
+      <button class="btn btn--ghost" type="button" id="posterBtn" data-i18n="btn.poster">Descargar portada PNG</button>
+      <button class="btn btn--ghost" type="button" id="copyBtn" data-i18n="btn.copy">Copiar texto del post</button>
     </div>
 
     <p class="note" id="formatNote"></p>
 
     <details class="help">
-      <summary>Cómo usarlo</summary>
-      <ol>
-        <li>Elige el color del producto: cambia el acento, el degradado y la tarjeta del producto.</li>
-        <li>Selecciona la versión: V1 directa, V2 con panel de color y titular de problema, V3 con píldoras de beneficios.</li>
-        <li>Selecciona el formato (9:16, 4:5, 1:1 o 16:9) y la plantilla.</li>
-        <li>Pulsa <strong>Grabar y descargar reel</strong>. La grabación dura lo mismo que el video elegido y se descarga al terminar.</li>
-        <li>Para Instagram o TikTok usa el archivo MP4 si tu navegador lo genera; si descarga WebM, conviértelo con cualquier editor o usa Chrome actualizado.</li>
-      </ol>
+      <summary data-i18n="ui.help">Cómo usarlo</summary>
+      <ol id="helpList"></ol>
     </details>
   </aside>
 </main>

@@ -4,41 +4,148 @@
    (MP4 si el navegador lo soporta; si no, WebM).
    ========================================================= */
 const COLORS = {
-  verde: { name: "Verde lima", hex: "#C6F135", bright: "#C6F135", on: "#0E1116", img: "assets/img/verde.jpg" },
-  azul:  { name: "Azul rey",   hex: "#2E6BE6", bright: "#9CBAFF", on: "#FFFFFF", img: "assets/img/azul.jpg" },
-  rosa:  { name: "Rosa fucsia", hex: "#E31C79", bright: "#FF8FC4", on: "#FFFFFF", img: "assets/img/rosa.jpg" },
-  navy:  { name: "Azul marino", hex: "#1E2A44", bright: "#B7C6FF", on: "#FFFFFF", img: "assets/img/navy.jpg" }
+  verde: { name: "Verde lima", nameEn: "Lime green", hex: "#C6F135", bright: "#C6F135", on: "#0E1116", img: "assets/img/verde.jpg" },
+  azul:  { name: "Azul rey", nameEn: "Royal blue", hex: "#2E6BE6", bright: "#9CBAFF", on: "#FFFFFF", img: "assets/img/azul.jpg" },
+  rosa:  { name: "Rosa fucsia", nameEn: "Fuchsia pink", hex: "#E31C79", bright: "#FF8FC4", on: "#FFFFFF", img: "assets/img/rosa.jpg" },
+  navy:  { name: "Azul marino", nameEn: "Navy", hex: "#1E2A44", bright: "#B7C6FF", on: "#FFFFFF", img: "assets/img/navy.jpg" }
 };
 
-/* Tres versiones de copy por plantilla: mismo producto, distintos ganchos */
+/* Tres versiones de copy por idioma: mismo producto, distintos ganchos */
 const VERSIONS = {
-  v1: {
-    label: "V1 · Directo",
-    headline: "Suelta las manos.\nNo el control.",
-    short: "Manos libres,\nde verdad",
-    sub: "Cinturón + bolso + correa elástica",
-    badge: "3 en 1",
-    caption: "Pasea con las manos libres."
+  es: {
+    v1: {
+      label: "V1 · Directo",
+      headline: "Suelta las manos.\nNo el control.",
+      short: "Manos libres,\nde verdad",
+      sub: "Cinturón + bolso + correa elástica",
+      badge: "3 en 1",
+      caption: "Pasea con las manos libres."
+    },
+    v2: {
+      label: "V2 · Problema",
+      headline: "Tu perro tira\ny tú vas de un brazo",
+      short: "Se acabó\nel tirón",
+      sub: "La correa de cintura cambia el paseo",
+      badge: "Antishock",
+      caption: "Si tu perro tira, esto es para ti."
+    },
+    v3: {
+      label: "V3 · Beneficio",
+      headline: "Camina, escribe\no empuja el coche",
+      short: "Libre para\ntodo lo demás",
+      sub: "Manos libres con tu perro seguro",
+      badge: "Envío gratis",
+      caption: "Café en una mano, perro seguro en la cadera."
+    }
   },
-  v2: {
-    label: "V2 · Problema",
-    headline: "Tu perro tira\ny tú vas de un brazo",
-    short: "Se acabó\nel tirón",
-    sub: "La correa de cintura cambia el paseo",
-    badge: "Antishock",
-    caption: "Si tu perro tira, esto es para ti."
+  en: {
+    v1: {
+      label: "V1 · Direct",
+      headline: "Hands free.\nStill in control.",
+      short: "Hands free,\nfor real",
+      sub: "Belt + pouch + bungee leash",
+      badge: "3 in 1",
+      caption: "Walk your dog hands-free."
+    },
+    v2: {
+      label: "V2 · Problem",
+      headline: "Your dog pulls,\nyou hold on with one arm",
+      short: "No more\npulling",
+      sub: "A waist leash changes the walk",
+      badge: "Shock absorbing",
+      caption: "If your dog pulls, this is for you."
+    },
+    v3: {
+      label: "V3 · Benefit",
+      headline: "Walk, text\nor push the stroller",
+      short: "Free for\nthe rest",
+      sub: "Hands-free with your dog safe",
+      badge: "Free shipping",
+      caption: "Coffee in one hand, dog secure at your hip."
+    }
+  }
+};
+
+const CHIPS = {
+  es: ["Manos libres reales", "Antishock 57–110 cm", "Reflectante de noche"],
+  en: ["Truly hands-free", "Shock absorbing 57–110 cm", "Reflective at night"]
+};
+
+const I18N = {
+  es: {
+    "docTitle": "Reels por color y formato · Free Leash",
+    "nav.panel": "Panel", "nav.shop": "Ver tienda",
+    "ui.title": "Reels por color",
+    "ui.subtitle": "Genera el video en el formato que necesites con el color del producto elegido.",
+    "ui.color": "Color del producto",
+    "color.verde": "Verde lima", "color.azul": "Azul rey", "color.rosa": "Rosa fucsia", "color.navy": "Azul marino",
+    "ui.format": "Formato",
+    "format.reels": "Reels / TikTok / Stories", "format.feed": "Feed Instagram",
+    "format.square": "Feed cuadrado", "format.wide": "YouTube / Web",
+    "ui.version": "Versión del copy",
+    "ui.headline": "Titular propio (opcional)",
+    "ui.headlinePlaceholder": "Escribe otro gancho. Enter para partir la línea.",
+    "ui.template": "Plantilla", "ui.duration": "Duración", "ui.clip": "Clip de fondo",
+    "tpl.oferta": "Oferta con precio", "tpl.manos": "Manos libres", "tpl.producto": "Solo producto",
+    "dur.6": "6 segundos", "dur.10": "10 segundos", "dur.15": "15 segundos",
+    "clip.1": "Campaña 1 · paseo", "clip.2": "Campaña 2 · producto",
+    "btn.preview": "Reproducir vista previa",
+    "btn.record": "Grabar y descargar reel",
+    "btn.recordAll": "Grabar las 3 versiones",
+    "btn.poster": "Descargar portada PNG",
+    "btn.copy": "Copiar texto del post",
+    "ui.help": "Cómo usarlo",
+    "ver1": "Directo", "ver2": "Problema", "ver3": "Beneficio",
+    "taxLabel": "impuestos incluidos",
+    "cardDesc": "Bolso + correa reflectante",
+    "cardTitle": "Free Leash 3 en 1",
+    "helpList": [
+      "Elige el color del producto: cambia el acento, el degradado y la tarjeta.",
+      "Selecciona la versión y el idioma: V1 directa, V2 con panel de color, V3 con píldoras de beneficios.",
+      "Selecciona el formato (9:16, 4:5, 1:1 o 16:9) y la plantilla.",
+      "Pulsa Grabar y descargar reel. La grabación dura lo mismo que el video elegido.",
+      "Para Instagram o TikTok usa el archivo MP4 si tu navegador lo genera; si descarga WebM, conviértelo."
+    ]
   },
-  v3: {
-    label: "V3 · Beneficio",
-    headline: "Camina, escribe\no empuja el coche",
-    short: "Libre para\ntodo lo demás",
-    sub: "Manos libres con tu perro seguro",
-    badge: "Envío gratis",
-    caption: "Café en una mano, perro seguro en la cadera."
+  en: {
+    "docTitle": "Reels by color and format · Free Leash",
+    "nav.panel": "Panel", "nav.shop": "Shop",
+    "ui.title": "Reels by color",
+    "ui.subtitle": "Generate the video in the format you need with the chosen product color.",
+    "ui.color": "Product color",
+    "color.verde": "Lime green", "color.azul": "Royal blue", "color.rosa": "Fuchsia pink", "color.navy": "Navy",
+    "ui.format": "Format",
+    "format.reels": "Reels / TikTok / Stories", "format.feed": "Instagram feed",
+    "format.square": "Square feed", "format.wide": "YouTube / Web",
+    "ui.version": "Copy version",
+    "ui.headline": "Custom headline (optional)",
+    "ui.headlinePlaceholder": "Write another hook. Press Enter to break the line.",
+    "ui.template": "Template", "ui.duration": "Duration", "ui.clip": "Background clip",
+    "tpl.oferta": "Price offer", "tpl.manos": "Hands free", "tpl.producto": "Product only",
+    "dur.6": "6 seconds", "dur.10": "10 seconds", "dur.15": "15 seconds",
+    "clip.1": "Campaign 1 · walk", "clip.2": "Campaign 2 · product",
+    "btn.preview": "Play preview",
+    "btn.record": "Record and download reel",
+    "btn.recordAll": "Record all 3 versions",
+    "btn.poster": "Download PNG cover",
+    "btn.copy": "Copy post text",
+    "ui.help": "How to use",
+    "ver1": "Direct", "ver2": "Problem", "ver3": "Benefit",
+    "taxLabel": "taxes included",
+    "cardDesc": "Pouch + reflective leash",
+    "cardTitle": "Free Leash 3-in-1",
+    "helpList": [
+      "Pick the product color: it changes the accent, gradient and product card.",
+      "Pick a version and language: V1 direct, V2 color panel, V3 benefit chips.",
+      "Pick the format (9:16, 4:5, 1:1 or 16:9) and the template.",
+      "Press Record and download reel. Recording takes as long as the chosen duration.",
+      "For Instagram or TikTok use the MP4 file if your browser records it; otherwise convert the WebM."
+    ]
   }
 };
 
 const state = {
+  lang: "es",
   color: "verde",
   ratio: "9:16",
   W: 1080,
@@ -49,6 +156,10 @@ const state = {
   duration: 10,
   clip: "assets/video/campana-1.mp4"
 };
+
+const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || "";
+const colorName = () => (state.lang === "en" ? COLORS[state.color].nameEn : COLORS[state.color].name);
+const currentVersions = () => VERSIONS[state.lang] || VERSIONS.es;
 
 const $ = (s) => document.querySelector(s);
 const canvas = $("#canvas");
@@ -151,7 +262,7 @@ function drawPricePill(x, y, u, opts = {}) {
   const fg = opts.fg || theme.on;
   const h = 104 * u;
   const label = "$20.00";
-  const sub = "impuestos incluidos";
+  const sub = t("taxLabel");
   ctx.font = `800 ${56 * u}px Manrope, Segoe UI, sans-serif`;
   const wLabel = ctx.measureText(label).width;
   ctx.font = `600 ${24 * u}px Manrope, Segoe UI, sans-serif`;
@@ -204,14 +315,14 @@ function drawProductCard(x, y, w, h, u, opts = {}) {
   const maxW = w - (box + pad * 2 + 20 * u);
   let ty = y + pad + 26 * u;
 
-  const titleLines = wrapLines("Free Leash 3 en 1", maxW, `800 ${27 * u}px Manrope, Segoe UI, sans-serif`).slice(0, 2);
+  const titleLines = wrapLines(t("cardTitle"), maxW, `800 ${27 * u}px Manrope, Segoe UI, sans-serif`).slice(0, 2);
   titleLines.forEach((l) => {
     drawLabel(l, tx, ty, 27 * u, "#0E1116", 800);
     ty += 31 * u;
   });
-  drawLabel(theme.name, tx, ty + 2 * u, 23 * u, "#6B7079", 600);
+  drawLabel(colorName(), tx, ty + 2 * u, 23 * u, "#6B7079", 600);
   ty += 30 * u;
-  drawLabel("Bolso + correa reflectante", tx, ty + 2 * u, 20 * u, "#8B9098", 600);
+  drawLabel(t("cardDesc"), tx, ty + 2 * u, 20 * u, "#8B9098", 600);
 
   if (opts.price !== false) {
     drawLabel("$20.00", x + w - pad, y + h - pad - 14 * u, 34 * u, "#0E1116", 800, "right");
@@ -281,7 +392,7 @@ function drawProductoHero(u) {
 }
 
 function copyFor(template) {
-  const v = VERSIONS[state.version] || VERSIONS.v1;
+  const v = currentVersions()[state.version] || currentVersions().v1;
   const custom = state.customHeadline.trim();
   return {
     headline: custom || (template === "producto" ? v.short : v.headline),
@@ -324,9 +435,9 @@ function drawFrame() {
     ctx.fillStyle = fade;
     ctx.fillRect(0, H * 0.60, W, H * 0.40);
 
-    drawLabel(theme.name, pad, H - 190 * u, 38 * u, theme.bright, 800);
+    drawLabel(colorName(), pad, H - 190 * u, 38 * u, theme.bright, 800);
     drawLabel("$20.00", pad, H - 120 * u, 76 * u, "#FFFFFF", 800);
-    drawLabel("impuestos incluidos · envío gratis", pad + ctx.measureText("$20.00").width + 16 * u, H - 122 * u, 26 * u, "rgba(255,255,255,.78)", 600);
+    drawLabel(`${t("taxLabel")} · ${state.lang === "en" ? "free shipping" : "envío gratis"}`, pad + ctx.measureText("$20.00").width + 16 * u, H - 122 * u, 26 * u, "rgba(255,255,255,.78)", 600);
     drawLabel("@freeleash · freeleash.shop", W / 2, H - 56 * u, 26 * u, "rgba(255,255,255,.7)", 600, "center");
     return;
   }
@@ -368,7 +479,7 @@ function drawFrame() {
     const yEnd = drawHeadline(copy.headline, pad, 210 * u + headSize, colW - pad, headSize, u);
     let cursor = yEnd + 96 * u;
     if (state.version === "v3") {
-      drawChips(["Manos libres reales", "Antishock 57–110 cm", "Reflectante de noche"], pad, yEnd + 46 * u, colW - pad, u, theme);
+      drawChips(CHIPS[state.lang], pad, yEnd + 46 * u, colW - pad, u, theme);
     } else {
       drawLabel(copy.sub, pad, cursor, 34 * u, "#E8EAED", 600);
       if (template === "oferta") drawPricePill(pad, yEnd + 150 * u, u);
@@ -422,7 +533,7 @@ function drawFrame() {
   const yEnd = drawHeadline(copy.headline, pad, headTop, W - pad * 2, headSize, u);
   let cursor = yEnd + 140 * u;
   if (state.version === "v3") {
-    const chipsH = drawChips(["Manos libres reales", "Antishock 57–110 cm", "Reflectante de noche"], pad, yEnd + 44 * u, W - pad * 2, u, theme);
+    const chipsH = drawChips(CHIPS[state.lang], pad, yEnd + 44 * u, W - pad * 2, u, theme);
     cursor = yEnd + 44 * u + chipsH + 26 * u;
   } else {
     drawLabel(copy.sub, pad, yEnd + 84 * u, 32 * u, "#E8EAED", 600);
@@ -464,11 +575,17 @@ function applySize() {
 }
 
 function updateFormatNote() {
+  const el = $("#formatNote");
+  if (!el) return;
   const kind = pickMime();
   const ext = kind.includes("mp4") ? "MP4 (H.264)" : "WebM";
-  $("#formatNote").innerHTML = `Se descargará en <strong>${ext}</strong>. ${kind.includes("mp4")
-    ? "Compatible con Instagram, TikTok y YouTube."
-    : "Instagram y TikTok piden MP4: graba desde Chrome actualizado o convierte el archivo."} La grabación dura ${state.duration} s y debes mantener esta pestaña visible.`;
+  el.innerHTML = state.lang === "en"
+    ? `Will download as <strong>${ext}</strong>. ${kind.includes("mp4")
+        ? "Compatible with Instagram, TikTok and YouTube."
+        : "Instagram and TikTok require MP4: record from an updated Chrome or convert the file."} Recording lasts ${state.duration} s and this tab must stay visible.`
+    : `Se descargará en <strong>${ext}</strong>. ${kind.includes("mp4")
+        ? "Compatible con Instagram, TikTok y YouTube."
+        : "Instagram y TikTok piden MP4: graba desde Chrome actualizado o convierte el archivo."} La grabación dura ${state.duration} s y debes mantener esta pestaña visible.`;
 }
 
 function pickMime() {
@@ -507,7 +624,7 @@ let recording = false;
 async function record(opts = {}) {
   if (recording && !opts.fromQueue) return;
   if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
-    toast("Este navegador no permite grabar el canvas. Prueba con Chrome o Edge.");
+    toast(state.lang === "en" ? "This browser cannot record the canvas. Try Chrome or Edge." : "Este navegador no permite grabar el canvas. Prueba con Chrome o Edge.");
     return;
   }
   recording = true;
@@ -550,12 +667,12 @@ async function record(opts = {}) {
     const ext = mime.includes("mp4") ? "mp4" : "webm";
     const blob = new Blob(chunks, { type: mime.split(";")[0] });
     if (!blob.size) throw new Error("la grabación quedó vacía");
-    download(blob, `freeleash-${state.ratio.replace(":", "x")}-${state.color}-${state.template}-${state.version}.${ext}`);
+    download(blob, `freeleash-${state.ratio.replace(":", "x")}-${state.color}-${state.template}-${state.version}-${state.lang}.${ext}`);
     const size = blob.size >= 1048576 ? `${(blob.size / 1048576).toFixed(1)} MB` : `${Math.round(blob.size / 1024)} KB`;
-    if (!opts.quiet) toast(`Reel ${state.version.toUpperCase()} listo: ${size} (${ext.toUpperCase()})`);
+    if (!opts.quiet) toast(state.lang === "en" ? `Reel ${state.version.toUpperCase()} ready: ${size} (${ext.toUpperCase()})` : `Reel ${state.version.toUpperCase()} listo: ${size} (${ext.toUpperCase()})`);
     return blob;
   } catch (err) {
-    toast("No se pudo grabar " + state.version.toUpperCase() + ": " + err.message);
+    toast((state.lang === "en" ? "Could not record " : "No se pudo grabar ") + state.version.toUpperCase() + ": " + err.message);
     return null;
   } finally {
     recording = false;
@@ -569,42 +686,46 @@ async function record(opts = {}) {
 /* Graba las tres versiones seguidas con el color, formato y plantilla actuales */
 async function recordAllVersions() {
   if (recording) return;
-  const keys = Object.keys(VERSIONS);
+  const keys = Object.keys(currentVersions());
   const hint = $("#recordHint");
   for (let i = 0; i < keys.length; i++) {
     state.version = keys[i];
     syncVersionUI();
     drawFrame();
-    if (hint) hint.textContent = `Grabando ${VERSIONS[keys[i]].label} (${i + 1}/${keys.length})…`;
+    if (hint) hint.textContent = `${state.lang === "en" ? "Recording" : "Grabando"} ${currentVersions()[keys[i]].label} (${i + 1}/${keys.length})…`;
     const blob = await record({ quiet: true, fromQueue: true });
-    if (!blob) { if (hint) hint.textContent = "Grabación interrumpida"; return; }
+    if (!blob) { if (hint) hint.textContent = state.lang === "en" ? "Recording interrupted" : "Grabación interrumpida"; return; }
     await sleep(500);
   }
-  if (hint) hint.textContent = `3 versiones descargadas (${state.duration} s cada una)`;
-  toast("Versiones V1, V2 y V3 descargadas");
+  if (hint) hint.textContent = state.lang === "en" ? `3 versions downloaded (${state.duration} s each)` : `3 versiones descargadas (${state.duration} s cada una)`;
+  toast(state.lang === "en" ? "Versions V1, V2 and V3 downloaded" : "Versiones V1, V2 y V3 descargadas");
 }
 
 /* ---------- portada PNG ---------- */
 function downloadPoster() {
   drawFrame();
   canvas.toBlob((blob) => {
-    if (!blob) return toast("No se pudo generar la portada");
-    download(blob, `freeleash-portada-${state.ratio.replace(":", "x")}-${state.color}-${state.version}.png`);
-    toast("Portada descargada");
+    if (!blob) return toast(state.lang === "en" ? "Could not generate the cover" : "No se pudo generar la portada");
+    download(blob, `freeleash-cover-${state.ratio.replace(":", "x")}-${state.color}-${state.version}-${state.lang}.png`);
+    toast(state.lang === "en" ? "Cover downloaded" : "Portada descargada");
   }, "image/png");
 }
 
 /* ---------- texto del post ---------- */
 function copyCaption() {
-  const c = COLORS[state.color];
-  const v = VERSIONS[state.version] || VERSIONS.v1;
-  const text = `${v.caption} Free Leash 3 en 1 en ${c.name}.
+  const v = currentVersions()[state.version] || currentVersions().v1;
+  const text = state.lang === "en"
+    ? `${v.caption} Free Leash 3-in-1 in ${colorName()}.
+3-compartment pouch, shock-absorbing bungee leash and reflective stitching.
+$20.00 taxes included · Free shipping.
+#dogs #dogwalk #petlover #handsFreeLeash #freeleash`
+    : `${v.caption} Free Leash 3 en 1 en ${colorName()}.
 Bolso con 3 compartimentos, correa elástica antishock y costuras reflectantes.
 $20.00 con impuestos incluidos · Envío gratis.
 #perros #dogwalk #paseo #petlover #freeleash`;
   navigator.clipboard?.writeText(text).then(
-    () => toast("Texto del post copiado"),
-    () => toast("No se pudo copiar el texto")
+    () => toast(state.lang === "en" ? "Post text copied" : "Texto del post copiado"),
+    () => toast(state.lang === "en" ? "Could not copy the text" : "No se pudo copiar el texto")
   );
 }
 
@@ -634,6 +755,11 @@ function bindUI() {
     state.H = Number(b.dataset.h);
     [...$("#ratios").querySelectorAll(".chip")].forEach((el) => el.classList.toggle("is-active", el === b));
     applySize();
+  });
+
+  $("#langSwitch").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lang]");
+    if (b) setLang(b.dataset.lang);
   });
 
   $("#versions").addEventListener("click", (e) => {
@@ -685,15 +811,59 @@ function syncVersionUI() {
     el.setAttribute("aria-pressed", String(on));
   });
   const hint = $("#versionHint");
-  if (hint) hint.textContent = `${VERSIONS[state.version].label}: ${VERSIONS[state.version].caption}`;
+  const v = currentVersions()[state.version];
+  if (hint) hint.textContent = `${v.label}: ${v.caption}`;
 }
 
-window.FLReels = { state, record, recordAllVersions, drawFrame, pickMime, applySize };
+/* Aplica el idioma a toda la interfaz */
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  document.title = t("docTitle");
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    const value = t(key);
+    if (value) el.textContent = value;
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const value = t(el.dataset.i18nPlaceholder);
+    if (value) el.placeholder = value;
+  });
+
+  const help = $("#helpList");
+  if (help) help.innerHTML = (I18N[state.lang].helpList || []).map((x) => `<li>${x}</li>`).join("");
+
+  ["1", "2", "3"].forEach((n) => {
+    const el = $(`#verLabel${n}`);
+    if (el) el.textContent = t(`ver${n}`);
+  });
+
+  document.querySelectorAll("#langSwitch [data-lang]").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang));
+  });
+
+  updateFormatNote();
+  syncVersionUI();
+}
+
+function setLang(lang) {
+  state.lang = lang === "en" ? "en" : "es";
+  try { localStorage.setItem("fl_reels_lang", state.lang); } catch {}
+  applyI18n();
+  drawFrame();
+}
+
+window.FLReels = { state, record, recordAllVersions, drawFrame, pickMime, applySize, setLang };
 
 (async function init() {
+  try {
+    const saved = localStorage.getItem("fl_reels_lang");
+    if (saved === "en" || saved === "es") state.lang = saved;
+  } catch {}
+
   preloadProducts();
   bindUI();
-  syncVersionUI();
+  applyI18n();
   if (document.fonts?.ready) await document.fonts.ready;
   video.src = state.clip;
   await new Promise((res) => {
