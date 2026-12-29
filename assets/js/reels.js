@@ -344,6 +344,55 @@ function drawHeadline(text, x, y, maxW, size, u, color = "#FFFFFF") {
   return y + (lines.length - 1) * lh;
 }
 
+/* Tira de colores: miniatura real de cada color del producto */
+function drawColorStrip(x, y, u, opts = {}) {
+  const size = (opts.size || 84) * u;
+  const gap = 12 * u;
+  const keys = Object.keys(COLORS);
+
+  if (opts.shelf !== false) {
+    const totalW = keys.length * size + (keys.length - 1) * gap;
+    ctx.fillStyle = "rgba(8,10,14,.45)";
+    roundRect(x - 14 * u, y - 14 * u, totalW + 28 * u, size + 28 * u, 26 * u);
+    ctx.fill();
+  }
+
+  keys.forEach((k, i) => {
+    const cx = x + i * (size + gap);
+    const img = productImgs[k];
+    const active = k === state.color;
+
+    ctx.save();
+    roundRect(cx, y, size, size, 20 * u);
+    ctx.clip();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(cx, y, size, size);
+    if (img && img.complete && img.naturalWidth) {
+      // Ajuste completo: se ve el producto entero con su color
+      const pad2 = 6 * u;
+      const box = size - pad2 * 2;
+      const s = Math.min(box / img.naturalWidth, box / img.naturalHeight);
+      const iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+      ctx.globalAlpha = active ? 1 : 0.85;
+      ctx.drawImage(img, cx + (size - iw) / 2, y + (size - ih) / 2, iw, ih);
+    }
+    ctx.restore();
+
+    ctx.lineWidth = (active ? 4 : 2) * u;
+    ctx.strokeStyle = active ? "#FFFFFF" : "rgba(255,255,255,.5)";
+    roundRect(cx, y, size, size, 20 * u);
+    ctx.stroke();
+
+    if (active) {
+      ctx.fillStyle = COLORS[k].hex;
+      ctx.beginPath();
+      ctx.arc(cx + size - 13 * u, y + 13 * u, 9 * u, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  return { width: keys.length * (size + gap) - gap, height: size };
+}
+
 /* Píldoras de beneficios (versión V3) */
 function drawChips(items, x, y, maxW, u, theme) {
   const h = 58 * u;
@@ -435,6 +484,7 @@ function drawFrame() {
     ctx.fillStyle = fade;
     ctx.fillRect(0, H * 0.60, W, H * 0.40);
 
+    drawColorStrip(pad, H - 320 * u, u, { size: 84 });
     drawLabel(colorName(), pad, H - 190 * u, 38 * u, theme.bright, 800);
     drawLabel("$20.00", pad, H - 120 * u, 76 * u, "#FFFFFF", 800);
     drawLabel(`${t("taxLabel")} · ${state.lang === "en" ? "free shipping" : "envío gratis"}`, pad + ctx.measureText("$20.00").width + 16 * u, H - 122 * u, 26 * u, "rgba(255,255,255,.78)", 600);
@@ -465,7 +515,11 @@ function drawFrame() {
 
     const cardW = colW, cardH = 230 * u;
     const cardY = H - 40 * u - cardH;
-    if (cardY > yEnd + 240 * u) drawProductCard(px, cardY, cardW, cardH, u, { price: template !== "manos" });
+    const hasCard = cardY > yEnd + 240 * u;
+    if (hasCard) drawProductCard(px, cardY, cardW, cardH, u, { price: template !== "manos" });
+    const stripSize = 64 * u;
+    const stripY = hasCard ? cardY - stripSize - 26 * u : H - 40 * u - stripSize;
+    drawColorStrip(px, stripY, u, { size: 76 });
     drawLabel("@freeleash · freeleash.shop", pad, H - 22 * u, 22 * u, "rgba(255,255,255,.72)", 600);
     return;
   }
@@ -487,6 +541,7 @@ function drawFrame() {
 
     const cardW = W * 0.36, cardH = 300 * u;
     drawProductCard(W - pad - cardW, H - pad - 40 * u - cardH, cardW, cardH, u, { price: template !== "manos" });
+    drawColorStrip(pad, H - 206 * u, u, { size: 96 });
     drawLabel("@freeleash · freeleash.shop", pad, H - 56 * u, 26 * u, "rgba(255,255,255,.72)", 600);
     return;
   }
@@ -517,9 +572,13 @@ function drawFrame() {
 
     const cardH = 200 * u;
     const cardY = H - 120 * u - cardH;
-    if (cardY > pillBottom + 26 * u) {
+    const hasCard = cardY > pillBottom + 26 * u;
+    if (hasCard) {
       drawProductCard(pad, cardY, W - pad * 2, cardH, u, { price: template !== "manos" });
     }
+    const stripSize = 88 * u;
+    const stripY = hasCard ? cardY - stripSize - 34 * u : pillBottom + 24 * u;
+    if (stripY + stripSize + 30 * u < H - 76 * u) drawColorStrip(pad, stripY, u, { size: 88 });
     drawLabel("@freeleash · freeleash.shop", W / 2, H - 56 * u, 26 * u, hexToRgba(theme.on, 0.72), 600, "center");
     return;
   }
@@ -539,14 +598,23 @@ function drawFrame() {
     drawLabel(copy.sub, pad, yEnd + 84 * u, 32 * u, "#E8EAED", 600);
   }
 
-  if (template === "oferta") {
+  // La versión V3 ya lleva el precio en la tarjeta: sin píldora para dejar sitio a los colores
+  if (template === "oferta" && state.version !== "v3") {
     const pill = drawPricePill(pad, cursor, u);
     cursor += pill.h + 30 * u;
   }
 
   const cardW = W - pad * 2;
   const cardH = 210 * u;
-  drawProductCard(pad, H - 200 * u - cardH, cardW, cardH, u, { price: template === "oferta" });
+  const cardTop = H - 200 * u - cardH;
+
+  // Tira de colores por encima de la tarjeta, adaptada al espacio libre
+  const gap = 26 * u, shelf = 28 * u;
+  const avail = cardTop - gap - cursor;
+  const stripSize = avail >= (104 + 28 + 12) * u ? 104 : avail >= (84 + 28 + 8) * u ? 84 : avail >= (62 + 28 + 8) * u ? 62 : 0;
+  if (stripSize) drawColorStrip(pad, cardTop - gap - stripSize * u - 14 * u, u, { size: stripSize });
+
+  drawProductCard(pad, cardTop, cardW, cardH, u, { price: template === "oferta" });
 
   drawLabel("@freeleash · freeleash.shop", W / 2, H - 70 * u, 26 * u, "rgba(255,255,255,.72)", 600, "center");
 }
