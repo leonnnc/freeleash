@@ -145,8 +145,10 @@ function drawBrand(x, y, u, color = "#FFFFFF") {
   drawLabel("FREE LEASH", x + dot + 12 * u, y, 30 * u, color, 800);
 }
 
-function drawPricePill(x, y, u) {
+function drawPricePill(x, y, u, opts = {}) {
   const theme = COLORS[state.color];
+  const bg = opts.bg || theme.hex;
+  const fg = opts.fg || theme.on;
   const h = 104 * u;
   const label = "$20.00";
   const sub = "impuestos incluidos";
@@ -156,14 +158,14 @@ function drawPricePill(x, y, u) {
   const wSub = ctx.measureText(sub).width;
   const w = 48 * u + wLabel + 22 * u + wSub + 44 * u;
 
-  ctx.fillStyle = theme.hex;
+  ctx.fillStyle = bg;
   roundRect(x, y, w, h, h / 2);
   ctx.fill();
 
   ctx.textBaseline = "middle";
-  drawLabel(label, x + 34 * u, y + h / 2 + 2 * u, 56 * u, theme.on, 800);
+  drawLabel(label, x + 34 * u, y + h / 2 + 2 * u, 56 * u, fg, 800);
   ctx.font = `600 ${24 * u}px Manrope, Segoe UI, sans-serif`;
-  ctx.fillStyle = hexToRgba(theme.on, 0.8);
+  ctx.fillStyle = hexToRgba(fg, 0.8);
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.fillText(sub, x + 34 * u + wLabel + 18 * u, y + h / 2 + 2 * u);
@@ -217,19 +219,42 @@ function drawProductCard(x, y, w, h, u, opts = {}) {
   return { tx };
 }
 
-function drawHeadline(text, x, y, maxW, size, u) {
+function drawHeadline(text, x, y, maxW, size, u, color = "#FFFFFF") {
   const lines = wrapLines(text, maxW, `800 ${size}px Manrope, Segoe UI, sans-serif`);
   const lh = size * 1.04;
   lines.forEach((line, i) => {
     const yy = y + i * lh;
-    // sombra suave para legibilidad
     ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,.45)";
-    ctx.shadowBlur = 24 * u;
-    drawLabel(line, x, yy, size, "#FFFFFF", 800);
+    ctx.shadowColor = "rgba(0,0,0,.35)";
+    ctx.shadowBlur = 22 * u;
+    drawLabel(line, x, yy, size, color, 800);
     ctx.restore();
   });
   return y + (lines.length - 1) * lh;
+}
+
+/* Píldoras de beneficios (versión V3) */
+function drawChips(items, x, y, maxW, u, theme) {
+  const h = 58 * u;
+  let cy = y;
+  items.forEach((txt) => {
+    ctx.font = `700 ${25 * u}px Manrope, Segoe UI, sans-serif`;
+    const w = Math.min(maxW, ctx.measureText(txt).width + 74 * u);
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.18)";
+    ctx.shadowBlur = 16 * u;
+    ctx.fillStyle = "rgba(255,255,255,.95)";
+    roundRect(x, cy, w, h, h / 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = theme.hex;
+    ctx.beginPath();
+    ctx.arc(x + 27 * u, cy + h / 2, 7 * u, 0, Math.PI * 2);
+    ctx.fill();
+    drawLabel(txt, x + 46 * u, cy + h / 2 + 9 * u, 25 * u, "#0E1116", 700);
+    cy += h + 12 * u;
+  });
+  return cy - y;
 }
 
 function drawProductoHero(u) {
@@ -306,6 +331,34 @@ function drawFrame() {
     return;
   }
 
+  /* ---------- V2: panel de color (ángulo "problema") ---------- */
+  if (state.version === "v2" && W > H) {
+    const pw = W * 0.42;
+    ctx.fillStyle = theme.hex;
+    ctx.fillRect(W - pw, 0, pw, H);
+    const pg = ctx.createLinearGradient(W - pw, 0, W, H);
+    pg.addColorStop(0, "rgba(255,255,255,.12)");
+    pg.addColorStop(1, "rgba(0,0,0,.18)");
+    ctx.fillStyle = pg;
+    ctx.fillRect(W - pw, 0, pw, H);
+
+    drawBrand(pad, 110 * u, u);
+    drawVersionBadge(copy.badge, W - 40 * u, 110 * u, u);
+
+    const px = W - pw + 46 * u;
+    const colW = pw - 92 * u;
+    const headSize = 70 * u;
+    const yEnd = drawHeadline(copy.headline, px, 210 * u + headSize, colW, headSize, u, theme.on);
+    drawLabel(copy.sub, px, yEnd + 58 * u, 28 * u, hexToRgba(theme.on, 0.85), 600);
+    if (template === "oferta") drawPricePill(px, yEnd + 90 * u, u, { bg: "#FFFFFF", fg: "#0E1116" });
+
+    const cardW = colW, cardH = 230 * u;
+    const cardY = H - 40 * u - cardH;
+    if (cardY > yEnd + 240 * u) drawProductCard(px, cardY, cardW, cardH, u, { price: template !== "manos" });
+    drawLabel("@freeleash · freeleash.shop", pad, H - 22 * u, 22 * u, "rgba(255,255,255,.72)", 600);
+    return;
+  }
+
   if (W > H) {
     /* ---------- horizontal 16:9 ---------- */
     const colW = W * 0.56;
@@ -313,12 +366,50 @@ function drawFrame() {
     drawVersionBadge(copy.badge, W - pad, 110 * u, u);
     const headSize = 92 * u;
     const yEnd = drawHeadline(copy.headline, pad, 210 * u + headSize, colW - pad, headSize, u);
-    drawLabel(copy.sub, pad, yEnd + 96 * u, 34 * u, "#E8EAED", 600);
-    if (template === "oferta") drawPricePill(pad, yEnd + 150 * u, u);
+    let cursor = yEnd + 96 * u;
+    if (state.version === "v3") {
+      drawChips(["Manos libres reales", "Antishock 57–110 cm", "Reflectante de noche"], pad, yEnd + 46 * u, colW - pad, u, theme);
+    } else {
+      drawLabel(copy.sub, pad, cursor, 34 * u, "#E8EAED", 600);
+      if (template === "oferta") drawPricePill(pad, yEnd + 150 * u, u);
+    }
 
     const cardW = W * 0.36, cardH = 300 * u;
     drawProductCard(W - pad - cardW, H - pad - 40 * u - cardH, cardW, cardH, u, { price: template !== "manos" });
     drawLabel("@freeleash · freeleash.shop", pad, H - 56 * u, 26 * u, "rgba(255,255,255,.72)", 600);
+    return;
+  }
+
+  /* ---------- V2: panel de color (vertical) ---------- */
+  if (state.version === "v2") {
+    const py = H * 0.55;
+    ctx.fillStyle = theme.hex;
+    ctx.fillRect(0, py, W, H - py);
+    const pg = ctx.createLinearGradient(0, py, 0, H);
+    pg.addColorStop(0, "rgba(255,255,255,.14)");
+    pg.addColorStop(1, "rgba(0,0,0,.18)");
+    ctx.fillStyle = pg;
+    ctx.fillRect(0, py, W, H - py);
+
+    drawBrand(pad, 110 * u, u);
+    drawVersionBadge(copy.badge, W - pad, 110 * u, u);
+
+    const headSize = 84 * u;
+    const yEnd = drawHeadline(copy.headline, pad, py + headSize + 46 * u, W - pad * 2, headSize, u, theme.on);
+    drawLabel(copy.sub, pad, yEnd + 56 * u, 30 * u, hexToRgba(theme.on, 0.85), 600);
+
+    let pillBottom = yEnd + 56 * u;
+    if (template === "oferta") {
+      const pill = drawPricePill(pad, yEnd + 84 * u, u, { bg: "#FFFFFF", fg: "#0E1116" });
+      pillBottom = yEnd + 84 * u + pill.h;
+    }
+
+    const cardH = 200 * u;
+    const cardY = H - 120 * u - cardH;
+    if (cardY > pillBottom + 26 * u) {
+      drawProductCard(pad, cardY, W - pad * 2, cardH, u, { price: template !== "manos" });
+    }
+    drawLabel("@freeleash · freeleash.shop", W / 2, H - 56 * u, 26 * u, hexToRgba(theme.on, 0.72), 600, "center");
     return;
   }
 
@@ -329,9 +420,14 @@ function drawFrame() {
   drawBrand(pad, 110 * u, u);
   drawVersionBadge(copy.badge, W - pad, 110 * u, u);
   const yEnd = drawHeadline(copy.headline, pad, headTop, W - pad * 2, headSize, u);
-  drawLabel(copy.sub, pad, yEnd + 84 * u, 32 * u, "#E8EAED", 600);
-
   let cursor = yEnd + 140 * u;
+  if (state.version === "v3") {
+    const chipsH = drawChips(["Manos libres reales", "Antishock 57–110 cm", "Reflectante de noche"], pad, yEnd + 44 * u, W - pad * 2, u, theme);
+    cursor = yEnd + 44 * u + chipsH + 26 * u;
+  } else {
+    drawLabel(copy.sub, pad, yEnd + 84 * u, 32 * u, "#E8EAED", 600);
+  }
+
   if (template === "oferta") {
     const pill = drawPricePill(pad, cursor, u);
     cursor += pill.h + 30 * u;
