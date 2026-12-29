@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Panel de visitas · Free Leash</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E1116'/%3E%3Cpath d='M20 40c0-8 6-14 14-14s10 4 10 8' stroke='%23C6F135' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='26' r='4' fill='%23C6F135'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/panel.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="brand__mark">
+        <rect width="64" height="64" rx="18" fill="currentColor" />
+        <path d="M20 41c0-9 6-15 14-15s10 4 10 8" stroke="#C6F135" stroke-width="6" fill="none" stroke-linecap="round" />
+        <circle cx="22" cy="26" r="4.5" fill="#C6F135" />
+      </svg>
+      <span class="brand__text">Free<em>Leash</em></span>
+    </a>
+    <h1>Panel de visitas</h1>
+    <div class="topbar__actions">
+      <label class="select">
+        <span>Periodo</span>
+        <select id="range">
+          <option value="7">Últimos 7 días</option>
+          <option value="14">Últimos 14 días</option>
+          <option value="30" selected>Últimos 30 días</option>
+          <option value="all">Todo</option>
+        </select>
+      </label>
+      <button class="btn btn--ghost" type="button" id="exportBtn">Exportar CSV</button>
+      <a class="btn btn--dark" href="index.html">Ver tienda</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <p class="note" id="modeNote" hidden></p>
+
+  <section class="kpis" aria-label="Métricas principales">
+    <article class="kpi">
+      <span class="kpi__label">Visitas</span>
+      <strong class="kpi__value" id="kVisits">0</strong>
+      <span class="kpi__hint" id="kVisitsHint">páginas vistas</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi__label">Visitantes únicos</span>
+      <strong class="kpi__value" id="kVisitors">0</strong>
+      <span class="kpi__hint" id="kVisitorsHint">dispositivos/navegadores</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi__label">Sesiones</span>
+      <strong class="kpi__value" id="kSessions">0</strong>
+      <span class="kpi__hint">visitas agrupadas</span>
+    </article>
+    <article class="kpi kpi--accent">
+      <span class="kpi__label">Hoy</span>
+      <strong class="kpi__value" id="kToday">0</strong>
+      <span class="kpi__hint" id="kTodayHint">visitas</span>
+    </article>
+  </section>
+
+  <section class="card card--chart">
+    <header class="card__head">
+      <h2>Visitas por día</h2>
+      <span class="card__sub" id="chartSub"></span>
+    </header>
+    <div class="chart" id="chart" role="img" aria-label="Gráfico de visitas por día"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <header class="card__head"><h2>De dónde llegan</h2><span class="card__sub">fuente de ingreso</span></header>
+      <ul class="rank" id="sources"></ul>
+    </section>
+
+    <section class="card">
+      <header class="card__head"><h2>Países</h2><span class="card__sub">ubicación aproximada por IP</span></header>
+      <ul class="rank" id="countries"></ul>
+    </section>
+  </div>
+
+  <div class="grid3">
+    <section class="card">
+      <header class="card__head"><h2>Dispositivo</h2></header>
+      <ul class="rank" id="devices"></ul>
+    </section>
+    <section class="card">
+      <header class="card__head"><h2>Navegador</h2></header>
+      <ul class="rank" id="browsers"></ul>
+    </section>
+    <section class="card">
+      <header class="card__head"><h2>Páginas</h2></header>
+      <ul class="rank" id="paths"></ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <header class="card__head"><h2>Conversión</h2><span class="card__sub">qué hacen dentro de la tienda</span></header>
+    <ul class="rank" id="funnel"></ul>
+  </section>
+
+  <section class="card">
+    <header class="card__head">
+      <h2>Últimas visitas</h2>
+      <span class="card__sub" id="recentSub"></span>
+    </header>
+    <div class="tablewrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Fecha y hora</th>
+            <th>Página</th>
+            <th>Fuente</th>
+            <th>Ubicación</th>
+            <th>Dispositivo</th>
+            <th>Navegador</th>
+          </tr>
+        </thead>
+        <tbody id="recent"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty">
+      <h3>Todavía no hay visitas registradas</h3>
+      <p>Abre la tienda en este navegador (o visita el sitio publicado) y vuelve a este panel: cada visita aparecerá aquí con su origen, país y dispositivo.</p>
+      <a class="btn btn--dark" href="index.html">Abrir la tienda</a>
+    </div>
+  </section>
+
+  <section class="card card--settings">
+    <header class="card__head"><h2>Conectar un colector para ver todas las visitas</h2></header>
+    <p class="settings__text">
+      Sin servidor, este panel solo puede leer las visitas guardadas en <strong>este navegador</strong>. Para ver el tráfico de todos los visitantes,
+      apunta <code>window.FL_ANALYTICS_CONFIG.endpoint</code> (en <code>assets/js/analytics.js</code>) a un endpoint propio que acepte
+      <code>POST</code> de un JSON por visita y devuelva la lista con <code>GET</code>. Un Cloudflare Worker + KV, Supabase o una hoja de cálculo publicada sirven.
+    </p>
+    <form class="settings__form" id="endpointForm">
+      <label>URL del colector
+        <input id="endpointInput" type="url" placeholder="https://tu-worker.workers.dev/visitas" />
+      </label>
+      <button class="btn btn--dark" type="submit">Cargar visitas del colector</button>
+      <button class="btn btn--ghost" type="button" id="clearBtn">Borrar datos locales</button>
+    </form>
+    <p class="settings__status" id="endpointStatus"></p>
+  </section>
+
+  <footer class="foot">
+    <span>Datos guardados con un identificador anónimo en el navegador. Sin cookies de terceros ni datos personales.</span>
+    <a href="https://taxfoundation.org/data/all/state/sales-tax-rates/" target="_blank" rel="noopener" hidden></a>
+  </footer>
+</main>
+
+<script>
+  window.FL_ANALYTICS_CONFIG = { endpoint: "" };
+</script>
+<script src="assets/js/panel.js" defer></script>
+</body>
+</html>

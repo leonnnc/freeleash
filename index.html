@@ -500,6 +500,7 @@
       <a href="#faq">Preguntas frecuentes</a>
       <a href="#producto">Envíos y devoluciones</a>
       <a href="#" data-contact>Contacto</a>
+      <a href="panel.html">Panel de visitas</a>
     </nav>
     <div>
       <h3>Contacto</h3>
@@ -600,6 +601,12 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script>
+  /* Colector opcional: pon aquí la URL que recibe las visitas por POST.
+     Vacío = modo local (las visitas se guardan en este navegador). */
+  window.FL_ANALYTICS_CONFIG = { endpoint: "" };
+</script>
+<script src="assets/js/analytics.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>

@@ -88,6 +88,7 @@ function addItem(color, qty) {
   saveCart();
   renderCart();
   toast(`${CONFIG.colors[color].name} · añadido al carrito`);
+  window.FLAnalytics?.track("add_to_cart", { color, qty });
 }
 
 function setQty(color, qty) {
@@ -324,6 +325,7 @@ checkoutForm.addEventListener("submit", e => {
   const id = "FL-" + Math.floor(10000 + Math.random() * 89999);
   $("#orderId").textContent = id;
   $("#orderTotal").textContent = money.format(cartTotal());
+  window.FLAnalytics?.track("order_placed", { total: cartTotal(), state: selectedState });
   checkoutForm.hidden = true;
   successBox.hidden = false;
   cart = [];
