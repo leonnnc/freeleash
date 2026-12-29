@@ -20,9 +20,9 @@
 
 <div class="announce">
   <div class="wrap announce__inner">
-    <span>Impuestos incluidos · Envío gratis</span>
+    <span>Impuestos incluidos · Envío gratis local</span>
     <span class="dot" aria-hidden="true"></span>
-    <span>Total redondeado: $20.00 por unidad</span>
+    <span>Gratis a menos de 5 km o desde 3 unidades</span>
     <span class="dot" aria-hidden="true"></span>
     <span>4 colores disponibles</span>
   </div>
@@ -184,7 +184,7 @@
               <button type="button" class="qty__btn" data-step="1" aria-label="Aumentar cantidad">+</button>
             </span>
           </label>
-          <p class="shipline"><span class="dot-live" aria-hidden="true"></span> Envío gratis · Impuestos incluidos</p>
+          <p class="shipline"><span class="dot-live" aria-hidden="true"></span> Envío gratis a menos de 5 km o desde 3 unidades</p>
         </div>
 
         <button class="btn btn--dark btn--block" type="button" id="addToCart">
@@ -214,7 +214,7 @@
         </details>
         <details class="acc">
           <summary>Envíos y devoluciones</summary>
-          <p>Preparamos el pedido en 24–48 h con envío gratis en todos los pedidos de EE. UU. Los precios incluyen el impuesto de venta del estado de destino y el total se redondea a dólar entero. Cambios y devoluciones dentro de 30 días.</p>
+          <p>Entregamos a domicilio con reparto propio: <strong>gratis</strong> si estás a menos de 5 km (3.1 mi) de la tienda o si el pedido lleva <strong>3 unidades o más</strong>. Fuera de ese radio el envío estándar cuesta $4.95 y se calcula con tu código postal. Los precios incluyen impuestos y el total se redondea a dólar entero. Cambios y devoluciones dentro de 30 días.</p>
         </details>
       </div>
     </div>
@@ -558,7 +558,7 @@
           <label>Email<input name="email" type="email" autocomplete="email" required /></label>
           <label class="span2">Dirección<input name="address" autocomplete="street-address" required /></label>
           <label>Ciudad<input name="city" autocomplete="address-level2" required /></label>
-          <label>Código postal<input name="zip" autocomplete="postal-code" required /></label>
+          <label>Código postal<input name="zip" id="zipInput" inputmode="numeric" maxlength="5" autocomplete="postal-code" required aria-describedby="zipStatus" /></label>
           <label>País
             <select name="country" id="countrySel" required>
               <option value="">Selecciona…</option>
@@ -578,6 +578,8 @@
           </label>
           <label>Teléfono<input name="phone" type="tel" autocomplete="tel" /></label>
         </div>
+
+        <p class="zipstatus" id="zipStatus">Envío gratis a menos de 5 km (3.1 mi) de la tienda o desde 3 unidades.</p>
 
         <div class="summary" id="checkoutSummary"></div>
         <p class="taxhint" id="taxHint">El total ya incluye los impuestos de venta de tu estado. No se añade nada más al pagar.</p>

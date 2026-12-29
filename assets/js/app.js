@@ -9,6 +9,15 @@ const CONFIG = {
   roundTotalToDollar: true, // 1 unidad = $20.00 | 2 unidades = $40.00
   defaultState: "FL",
   storageKey: "freeleash_cart_v1",
+  // Envío local: gratis dentro del radio o desde 3 unidades (más de 2)
+  store: {
+    label: "Miami, FL",
+    lat: 25.7617,
+    lng: -80.1918,
+    radiusKm: 5,          // 5 km ≈ 3.11 mi
+    fee: 4.95             // Envío estándar fuera del radio
+  },
+  freeFromUnits: 3,       // "más de 2 productos" = 3 o más
   colors: {
     verde: { name: "Verde lima", hex: "#C6F135", img: "assets/img/verde.jpg" },
     azul:  { name: "Azul rey",   hex: "#2E6BE6", img: "assets/img/azul.jpg" },
@@ -75,11 +84,97 @@ const isUS = () => ($("#countrySel")?.value ?? "US") === "US";
 const stateMeta = () => US_STATES.find(s => s.c === selectedState) || { n: "", r: 0 };
 const taxRate = () => stateMeta().r / 100;
 
-// Total a cobrar: precio de lista (impuesto incluido) redondeado a dólar entero
-const cartTotal = () => cart.length ? Math.round(cartSubtotal()) : 0;
-const roundingAdjust = () => Math.round((cartTotal() - cartSubtotal()) * 100) / 100;
+/* ---------------- Envío por distancia ----------------
+   Gratis si el pedido lleva más de 2 unidades o si el destino está
+   dentro del radio de 5 km (3.11 mi) de la tienda. */
+let ship = { km: null, mi: null, zip: "", loading: false, error: "" };
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, toRad = (d) => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+const shippingFreeByUnits = () => cartCount() >= CONFIG.freeFromUnits;
+const shippingFreeByDistance = () => ship.km !== null && ship.km <= CONFIG.store.radiusKm;
+const shippingFee = () => {
+  if (!cart.length) return 0;
+  if (shippingFreeByUnits() || shippingFreeByDistance()) return 0;
+  return CONFIG.store.fee;
+};
+
+// Total a cobrar: precio de lista (impuesto incluido) redondeado a dólar entero + envío
+const cartTotal = () => (cart.length ? Math.round(cartSubtotal()) + shippingFee() : 0);
+const roundingAdjust = () => Math.round((Math.round(cartSubtotal()) - cartSubtotal()) * 100) / 100;
 // Parte del total que corresponde al impuesto (incluido, no se suma)
-const taxIncluded = () => isUS() ? cartTotal() * taxRate() / (1 + taxRate()) : 0;
+const taxIncluded = () => isUS() ? Math.round(cartSubtotal()) * taxRate() / (1 + taxRate()) : 0;
+
+function shippingLabel() {
+  if (!cart.length) return "Gratis";
+  if (shippingFreeByUnits()) return "Gratis (3+ unidades)";
+  if (shippingFreeByDistance()) return "Gratis (dentro de 5 km)";
+  if (ship.km !== null) return money.format(CONFIG.store.fee);
+  return ship.loading ? "Calculando…" : "Se calcula con tu código postal";
+}
+
+function distanceLabel() {
+  if (ship.km === null) return "";
+  return `${ship.km.toFixed(1)} km (${ship.mi.toFixed(1)} mi)`;
+}
+
+function updateZipStatus() {
+  const el = $("#zipStatus");
+  if (!el) return;
+  if (!isUS()) {
+    el.textContent = "Los envíos fuera de EE. UU. se cotizan aparte.";
+    return;
+  }
+  if (shippingFreeByUnits()) {
+    el.textContent = `Envío gratis por llevar ${cartCount()} unidades.`;
+    return;
+  }
+  if (ship.loading) {
+    el.textContent = "Calculando la distancia…";
+    return;
+  }
+  if (ship.km !== null) {
+    el.textContent = shippingFreeByDistance()
+      ? `Estás a ${distanceLabel()} de ${CONFIG.store.label}: envío gratis.`
+      : `Estás a ${distanceLabel()} de ${CONFIG.store.label}: envío estándar ${money.format(CONFIG.store.fee)} (gratis a menos de ${CONFIG.store.radiusKm} km o desde ${CONFIG.freeFromUnits} unidades).`;
+    return;
+  }
+  if (ship.error) {
+    el.textContent = `No pudimos calcular la distancia (${ship.error}). Se aplica el envío estándar de ${money.format(CONFIG.store.fee)}.`;
+    return;
+  }
+  el.textContent = "Envío gratis a menos de 5 km (3.1 mi) de la tienda o desde 3 unidades.";
+}
+
+async function lookupDistance(zip) {
+  const clean = String(zip || "").trim();
+  if (!/^\d{5}$/.test(clean) || !isUS()) {
+    ship = { km: null, mi: null, zip: "", loading: false, error: "" };
+    renderCart();
+    return;
+  }
+  ship = { km: null, mi: null, zip: clean, loading: true, error: "" };
+  renderCart();
+  if (checkout.classList.contains("is-open")) renderSummary();
+  try {
+    const res = await fetch(`https://api.zippopotam.us/us/${clean}`);
+    if (!res.ok) throw new Error("código postal no encontrado");
+    const data = await res.json();
+    const place = data.places && data.places[0];
+    if (!place) throw new Error("código postal no encontrado");
+    const km = haversineKm(CONFIG.store.lat, CONFIG.store.lng, parseFloat(place.latitude), parseFloat(place.longitude));
+    ship = { km, mi: km * 0.621371, zip: clean, loading: false, error: "" };
+  } catch (err) {
+    ship = { km: null, mi: null, zip: clean, loading: false, error: err.message };
+  }
+  renderCart();
+  if (checkout.classList.contains("is-open")) renderSummary();
+}
 
 function addItem(color, qty) {
   const existing = cart.find(it => it.color === color);
@@ -154,9 +249,10 @@ function renderCart() {
   }).join("");
 
   cartFoot.hidden = false;
-  $("#cartShipping").textContent = "Gratis";
+  $("#cartShipping").textContent = shippingLabel();
   $("#cartTax").textContent = "Incluidos";
   $("#cartTotal").textContent = money.format(cartTotal());
+  updateZipStatus();
 }
 
 cartBody.addEventListener("click", e => {
@@ -262,6 +358,8 @@ function openCheckout() {
   checkoutForm.hidden = false;
   successBox.hidden = true;
   $$("input, select", checkoutForm).forEach(f => f.removeAttribute("aria-invalid"));
+  const z = $("#zipInput");
+  if (z && /^\d{5}$/.test(z.value) && ship.zip !== z.value) lookupDistance(z.value);
   setTimeout(() => $("input[name=name]", checkoutForm)?.focus(), 260);
 }
 function closeCheckout() {
@@ -279,11 +377,13 @@ function renderSummary() {
   // por dentro y ya está incluido en el precio final.
   $("#checkoutSummary").innerHTML = `
     ${cart.map(it => `<div class="row row--muted"><span>${CONFIG.colors[it.color].name} × ${it.qty}</span></div>`).join("")}
-    <div class="row row--muted"><span>Envío</span><span>Gratis</span></div>
+    <div class="row row--muted"><span>Envío</span><span>${shippingLabel()}</span></div>
+    ${ship.km !== null ? `<div class="row row--muted"><span>Distancia</span><span>${distanceLabel()}</span></div>` : ""}
     <div class="row row--muted"><span>Impuestos</span><span>Incluidos</span></div>
     <div class="row row--total"><span>Total a pagar</span><strong>${money.format(total)}</strong></div>`;
 
   $("#checkoutTotal").textContent = money.format(total);
+  updateZipStatus();
 
   const hint = $("#taxHint");
   if (hint) {
@@ -339,6 +439,7 @@ function syncStateField({ keepSelection = false } = {}) {
   stateSel.required = us;
   if (us && !stateSel.value) stateSel.value = CONFIG.defaultState;
   if (!us && !keepSelection) stateSel.value = "";
+  if (!us) ship = { km: null, mi: null, zip: "", loading: false, error: "" };
   selectedState = us ? (stateSel.value || CONFIG.defaultState) : "";
   renderCart();
   if (checkout.classList.contains("is-open")) renderSummary();
@@ -346,6 +447,16 @@ function syncStateField({ keepSelection = false } = {}) {
 
 countrySel.addEventListener("change", () => syncStateField());
 stateSel.addEventListener("change", () => syncStateField({ keepSelection: true }));
+
+/* Distancia por código postal (envío local) */
+const zipInput = $("#zipInput");
+let zipTimer;
+zipInput?.addEventListener("input", () => {
+  const clean = zipInput.value.replace(/\D/g, "").slice(0, 5);
+  if (zipInput.value !== clean) zipInput.value = clean;
+  clearTimeout(zipTimer);
+  zipTimer = setTimeout(() => lookupDistance(clean), 450);
+});
 
 /* ---------------- Toast ---------------- */
 let toastTimer;
