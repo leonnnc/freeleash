@@ -74,6 +74,8 @@ ul,ol{margin:0; padding:0}
 .field textarea:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 3px rgba(198,241,53,.5)}
 
 .ratios{display:grid; gap:8px; grid-template-columns:1fr 1fr}
+.sources{display:grid; gap:8px; grid-template-columns:1fr 1fr}
+.sources .chip{justify-content:center; padding:11px 8px; font-size:.78rem}
 .chip{display:grid; gap:2px; text-align:left; padding:10px 12px; border:1px solid var(--line); background:#fff; border-radius:12px; font:inherit; font-size:.82rem; font-weight:800; cursor:pointer; transition:border-color .16s, background .16s}
 .chip small{font-size:.68rem; font-weight:600; color:var(--muted); letter-spacing:0}
 .chip:hover{background:#FAF9F5}

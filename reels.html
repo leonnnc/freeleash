@@ -66,6 +66,14 @@
     </fieldset>
 
     <fieldset class="group">
+      <legend data-i18n="ui.source">Fuente visual</legend>
+      <div class="sources" id="sources">
+        <button type="button" class="chip is-active" data-source="video" data-i18n="src.video">Video de campaña</button>
+        <button type="button" class="chip" data-source="fotos" data-i18n="src.fotos">Fotos del producto</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
       <legend data-i18n="ui.format">Formato</legend>
       <div class="ratios" id="ratios">
         <button type="button" class="chip is-active" data-ratio="9:16" data-w="1080" data-h="1920">9:16 <small data-i18n="format.reels">Reels / TikTok / Stories</small></button>
@@ -107,7 +115,7 @@
       </fieldset>
     </div>
 
-    <fieldset class="group">
+    <fieldset class="group" id="clipGroup">
       <legend data-i18n="ui.clip">Clip de fondo</legend>
       <select id="clip">
         <option value="assets/video/campana-1.mp4" data-i18n="clip.1">Campaña 1 · paseo</option>

@@ -79,7 +79,8 @@ const I18N = {
     "ui.subtitle": "Genera el video en el formato que necesites con el color del producto elegido.",
     "ui.color": "Color del producto",
     "color.verde": "Verde lima", "color.azul": "Azul rey", "color.rosa": "Rosa fucsia", "color.navy": "Azul marino",
-    "ui.format": "Formato",
+    "ui.source": "Fuente visual", "src.video": "Video de campaña", "src.fotos": "Fotos del producto",
+      "ui.format": "Formato",
     "format.reels": "Reels / TikTok / Stories", "format.feed": "Feed Instagram",
     "format.square": "Feed cuadrado", "format.wide": "YouTube / Web",
     "ui.version": "Versión del copy",
@@ -101,6 +102,7 @@ const I18N = {
     "cardTitle": "Free Leash 3 en 1",
     "helpList": [
       "Elige el color del producto: cambia el acento, el degradado y la tarjeta.",
+      "Elige la fuente visual: video de campaña o fotos de producto (rotan los cuatro colores).",
       "Selecciona la versión y el idioma: V1 directa, V2 con panel de color, V3 con píldoras de beneficios.",
       "Selecciona el formato (9:16, 4:5, 1:1 o 16:9) y la plantilla.",
       "Pulsa Grabar y descargar reel. La grabación dura lo mismo que el video elegido.",
@@ -114,7 +116,8 @@ const I18N = {
     "ui.subtitle": "Generate the video in the format you need with the chosen product color.",
     "ui.color": "Product color",
     "color.verde": "Lime green", "color.azul": "Royal blue", "color.rosa": "Fuchsia pink", "color.navy": "Navy",
-    "ui.format": "Format",
+    "ui.source": "Visual source", "src.video": "Campaign video", "src.fotos": "Product photos",
+      "ui.format": "Format",
     "format.reels": "Reels / TikTok / Stories", "format.feed": "Instagram feed",
     "format.square": "Square feed", "format.wide": "YouTube / Web",
     "ui.version": "Copy version",
@@ -136,6 +139,7 @@ const I18N = {
     "cardTitle": "Free Leash 3-in-1",
     "helpList": [
       "Pick the product color: it changes the accent, gradient and product card.",
+      "Pick the visual source: campaign video or product photos (cycles through the four colors).",
       "Pick a version and language: V1 direct, V2 color panel, V3 benefit chips.",
       "Pick the format (9:16, 4:5, 1:1 or 16:9) and the template.",
       "Press Record and download reel. Recording takes as long as the chosen duration.",
@@ -154,11 +158,12 @@ const state = {
   version: "v1",
   customHeadline: "",
   duration: 10,
-  clip: "assets/video/campana-1.mp4"
+  clip: "assets/video/campana-1.mp4",
+  source: "video"
 };
 
 const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || "";
-const colorName = () => (state.lang === "en" ? COLORS[state.color].nameEn : COLORS[state.color].name);
+const colorName = (key = state.color) => (state.lang === "en" ? COLORS[key].nameEn : COLORS[key].name);
 const currentVersions = () => VERSIONS[state.lang] || VERSIONS.es;
 
 const $ = (s) => document.querySelector(s);
@@ -247,9 +252,9 @@ function drawScrims() {
   ctx.fillRect(0, 0, W, H);
 }
 
-function drawBrand(x, y, u, color = "#FFFFFF") {
+function drawBrand(x, y, u, color = "#FFFFFF", dotColor) {
   const dot = 14 * u;
-  ctx.fillStyle = COLORS[state.color].hex;
+  ctx.fillStyle = dotColor || COLORS[state.color].hex;
   ctx.beginPath();
   ctx.arc(x + dot / 2, y - 10 * u, dot / 2, 0, Math.PI * 2);
   ctx.fill();
@@ -461,14 +466,114 @@ function drawVersionBadge(text, rightX, y, u) {
   drawLabel(text, rightX - w / 2, y - 9 * u, 22 * u, "#0E1116", 800, "center");
 }
 
+/* Reel hecho con las fotos de producto: fondo de color, foto grande
+   y rotación por los cuatro colores. */
+function drawPhotoFrame(u, pad, copy) {
+  const { W, H } = state;
+  const portrait = W <= H;
+  const story = H / W > 1.6;
+  const keys = Object.keys(COLORS);
+  const idx = Math.floor(performance.now() / 2600) % keys.length;
+  const key = keys[idx];
+  const cTheme = COLORS[key];
+  const img = productImgs[key];
+
+  const bg = ctx.createLinearGradient(0, 0, portrait ? 0 : W, H);
+  bg.addColorStop(0, cTheme.hex);
+  bg.addColorStop(0.55, "#14171E");
+  bg.addColorStop(1, "#0B0D12");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const halo = ctx.createRadialGradient(W * 0.5, H * 0.4, 0, W * 0.5, H * 0.4, Math.max(W, H) * 0.7);
+  halo.addColorStop(0, hexToRgba(cTheme.hex, 0.55));
+  halo.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, W, H);
+
+  let px, py, pw, ph;
+  if (portrait) {
+    px = pad;
+    pw = W - pad * 2;
+    py = H * 0.29;
+    ph = H * 0.40;
+  } else {
+    pw = W * 0.4;
+    ph = H * 0.6;
+    px = W - pad - pw;
+    py = H * 0.2;
+  }
+
+  const zoom = 1 + 0.02 * Math.sin(performance.now() / 1400);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.4)";
+  ctx.shadowBlur = 44 * u;
+  ctx.shadowOffsetY = 18 * u;
+  ctx.fillStyle = "#FFFFFF";
+  roundRect(px, py, pw, ph, 40 * u);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  roundRect(px, py, pw, ph, 40 * u);
+  ctx.clip();
+  if (img && img.complete && img.naturalWidth) {
+    const inner = 24 * u;
+    const boxW = pw - inner * 2, boxH = ph - inner * 2;
+    const s = Math.min(boxW / img.naturalWidth, boxH / img.naturalHeight) * zoom;
+    const iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+    ctx.drawImage(img, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih);
+  }
+  ctx.restore();
+
+  drawBrand(pad, 110 * u, u, "#FFFFFF", cTheme.hex);
+  drawVersionBadge(copy.badge, W - pad, 110 * u, u);
+
+  if (portrait) {
+    drawHeadline(copy.headline, pad, H * 0.155, W - pad * 2, 82 * u, u);
+    const baseY = py + ph;
+    drawLabel(colorName(key), pad, baseY + 62 * u, 34 * u, cTheme.bright, 800);
+    if (state.template !== "manos") drawPricePill(pad, baseY + 96 * u, u, { bg: cTheme.hex, fg: cTheme.on });
+    drawPhotoDots(W / 2, baseY + 236 * u, u, keys, idx);
+  } else {
+    drawHeadline(copy.headline, pad, H * 0.24, W - pw - pad * 2, 78 * u, u, "#FFFFFF");
+    drawLabel(colorName(key), pad, H * 0.24 + 210 * u, 30 * u, cTheme.bright, 800);
+    if (state.template !== "manos") drawPricePill(pad, H * 0.24 + 250 * u, u, { bg: cTheme.hex, fg: cTheme.on });
+    drawPhotoDots(pad + 120 * u, H - 150 * u, u, keys, idx);
+  }
+
+  if (!story) drawLabel("@freeleash · freeleash.shop", W / 2, H - 46 * u, 26 * u, "rgba(255,255,255,.7)", 600, "center");
+}
+
+function drawPhotoDots(cx, y, u, keys, idx) {
+  const r = 9 * u, gap = 30 * u;
+  const totalW = keys.length * gap;
+  keys.forEach((k, i) => {
+    const x = cx - totalW / 2 + gap / 2 + i * gap;
+    ctx.beginPath();
+    ctx.arc(x, y, i === idx ? r * 1.25 : r * 0.8, 0, Math.PI * 2);
+    ctx.fillStyle = i === idx ? "#FFFFFF" : "rgba(255,255,255,.35)";
+    ctx.fill();
+  });
+}
+
 function drawFrame() {
   const { W, H, template } = state;
   const u = Math.min(W, H) / 1080;
   const pad = (W > H ? 80 : 72) * u;
   const theme = COLORS[state.color];
   const copy = copyFor(template);
+  // Zona segura: la UI de Instagram/TikTok tapa la parte inferior
+  const story = H / W > 1.6;
+  const bottomSafe = H * (story ? 0.15 : 0.09);
 
   ctx.clearRect(0, 0, W, H);
+
+  if (state.source === "fotos") {
+    drawPhotoFrame(u, pad, copy);
+    return;
+  }
+
   drawCoverFrame();
   drawScrims();
 
@@ -484,11 +589,10 @@ function drawFrame() {
     ctx.fillStyle = fade;
     ctx.fillRect(0, H * 0.60, W, H * 0.40);
 
-    drawColorStrip(pad, H - 320 * u, u, { size: 84 });
-    drawLabel(colorName(), pad, H - 190 * u, 38 * u, theme.bright, 800);
-    drawLabel("$20.00", pad, H - 120 * u, 76 * u, "#FFFFFF", 800);
-    drawLabel(`${t("taxLabel")} · ${state.lang === "en" ? "free shipping" : "envío gratis"}`, pad + ctx.measureText("$20.00").width + 16 * u, H - 122 * u, 26 * u, "rgba(255,255,255,.78)", 600);
-    drawLabel("@freeleash · freeleash.shop", W / 2, H - 56 * u, 26 * u, "rgba(255,255,255,.7)", 600, "center");
+    drawColorStrip(pad, H - bottomSafe - 250 * u, u, { size: 84 });
+    drawLabel(colorName(), pad, H - bottomSafe - 110 * u, 38 * u, theme.bright, 800);
+    drawLabel("$20.00", pad, H - bottomSafe - 8 * u, 76 * u, "#FFFFFF", 800);
+    if (!story) drawLabel(`${t("taxLabel")} · ${state.lang === "en" ? "free shipping" : "envío gratis"}`, pad + ctx.measureText("$20.00").width + 16 * u, H - bottomSafe - 10 * u, 26 * u, "rgba(255,255,255,.78)", 600);
     return;
   }
 
@@ -571,7 +675,7 @@ function drawFrame() {
     }
 
     const cardH = 200 * u;
-    const cardY = H - 120 * u - cardH;
+    const cardY = H - bottomSafe - cardH;
     const hasCard = cardY > pillBottom + 26 * u;
     if (hasCard) {
       drawProductCard(pad, cardY, W - pad * 2, cardH, u, { price: template !== "manos" });
@@ -579,7 +683,7 @@ function drawFrame() {
     const stripSize = 88 * u;
     const stripY = hasCard ? cardY - stripSize - 34 * u : pillBottom + 24 * u;
     if (stripY + stripSize + 30 * u < H - 76 * u) drawColorStrip(pad, stripY, u, { size: 88 });
-    drawLabel("@freeleash · freeleash.shop", W / 2, H - 56 * u, 26 * u, hexToRgba(theme.on, 0.72), 600, "center");
+    if (!story) drawLabel("@freeleash · freeleash.shop", W / 2, H - 56 * u, 26 * u, hexToRgba(theme.on, 0.72), 600, "center");
     return;
   }
 
@@ -606,7 +710,7 @@ function drawFrame() {
 
   const cardW = W - pad * 2;
   const cardH = 210 * u;
-  const cardTop = H - 200 * u - cardH;
+  const cardTop = H - bottomSafe - cardH;
 
   // Tira de colores por encima de la tarjeta, adaptada al espacio libre
   const gap = 26 * u, shelf = 28 * u;
@@ -616,7 +720,7 @@ function drawFrame() {
 
   drawProductCard(pad, cardTop, cardW, cardH, u, { price: template === "oferta" });
 
-  drawLabel("@freeleash · freeleash.shop", W / 2, H - 70 * u, 26 * u, "rgba(255,255,255,.72)", 600, "center");
+  if (!story) drawLabel("@freeleash · freeleash.shop", W / 2, H - 70 * u, 26 * u, "rgba(255,255,255,.72)", 600, "center");
 }
 
 /* ---------- bucle de dibujo ---------- */
@@ -828,6 +932,21 @@ function bindUI() {
   $("#langSwitch").addEventListener("click", (e) => {
     const b = e.target.closest("[data-lang]");
     if (b) setLang(b.dataset.lang);
+  });
+
+  $("#sources").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-source]");
+    if (!b) return;
+    state.source = b.dataset.source;
+    document.querySelectorAll("[data-source]").forEach((el) => {
+      const on = el.dataset.source === state.source;
+      el.classList.toggle("is-active", on);
+      el.setAttribute("aria-pressed", String(on));
+    });
+    const clipGroup = $("#clipGroup");
+    if (clipGroup) clipGroup.hidden = state.source === "fotos";
+    drawFrame();
+    updateFormatNote();
   });
 
   $("#versions").addEventListener("click", (e) => {

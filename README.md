@@ -81,6 +81,7 @@ La geolocalización aproximada usa [ipwho.is](https://ipwho.is) y falla en silen
 | Ajuste | Dónde | Notas |
 |---|---|---|
 | Formatos | `reels.html` (`data-ratio`) | 9:16 1080×1920 · 4:5 1080×1350 · 1:1 1080×1080 · 16:9 1920×1080 |
+| Fuente visual | `state.source` | `video` (campaña) o `fotos` (packshots de `img/social/`, rotando los 4 colores) |
 | Versiones | `VERSIONS` | V1 directo, V2 problema (panel de color), V3 beneficio (píldoras) |
 | Idiomas | `VERSIONS.es` / `VERSIONS.en` + `I18N` | Interfaz y copy; se recuerda en `fl_reels_lang` |
 | Duración | selector | 6, 10 o 15 s (grabación en tiempo real) |
