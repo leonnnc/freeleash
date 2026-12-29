@@ -71,6 +71,19 @@
       </div>
     </fieldset>
 
+    <fieldset class="group">
+      <legend>Versión del copy</legend>
+      <div class="versions" id="versions">
+        <button type="button" class="ver is-active" data-version="v1" aria-pressed="true">V1<small>Directo</small></button>
+        <button type="button" class="ver" data-version="v2" aria-pressed="false">V2<small>Problema</small></button>
+        <button type="button" class="ver" data-version="v3" aria-pressed="false">V3<small>Beneficio</small></button>
+      </div>
+      <p class="verhint" id="versionHint"></p>
+      <label class="field">Titular propio (opcional)
+        <textarea id="headlineInput" rows="2" placeholder="Escribe otro gancho. Enter para partir la línea."></textarea>
+      </label>
+    </fieldset>
+
     <div class="row2">
       <fieldset class="group">
         <legend>Plantilla</legend>
@@ -100,6 +113,7 @@
 
     <div class="actions">
       <button class="btn btn--lime btn--big" type="button" id="recordBtn">Grabar y descargar reel</button>
+      <button class="btn btn--dark btn--big" type="button" id="recordAllBtn">Grabar las 3 versiones</button>
       <button class="btn btn--ghost" type="button" id="posterBtn">Descargar portada PNG</button>
       <button class="btn btn--ghost" type="button" id="copyBtn">Copiar texto del post</button>
     </div>

@@ -10,12 +10,42 @@ const COLORS = {
   navy:  { name: "Azul marino", hex: "#1E2A44", bright: "#B7C6FF", on: "#FFFFFF", img: "assets/img/navy.jpg" }
 };
 
+/* Tres versiones de copy por plantilla: mismo producto, distintos ganchos */
+const VERSIONS = {
+  v1: {
+    label: "V1 · Directo",
+    headline: "Suelta las manos.\nNo el control.",
+    short: "Manos libres,\nde verdad",
+    sub: "Cinturón + bolso + correa elástica",
+    badge: "3 en 1",
+    caption: "Pasea con las manos libres."
+  },
+  v2: {
+    label: "V2 · Problema",
+    headline: "Tu perro tira\ny tú vas de un brazo",
+    short: "Se acabó\nel tirón",
+    sub: "La correa de cintura cambia el paseo",
+    badge: "Antishock",
+    caption: "Si tu perro tira, esto es para ti."
+  },
+  v3: {
+    label: "V3 · Beneficio",
+    headline: "Camina, escribe\no empuja el coche",
+    short: "Libre para\ntodo lo demás",
+    sub: "Manos libres con tu perro seguro",
+    badge: "Envío gratis",
+    caption: "Café en una mano, perro seguro en la cadera."
+  }
+};
+
 const state = {
   color: "verde",
   ratio: "9:16",
   W: 1080,
   H: 1920,
   template: "oferta",
+  version: "v1",
+  customHeadline: "",
   duration: 10,
   clip: "assets/video/campana-1.mp4"
 };
@@ -225,11 +255,33 @@ function drawProductoHero(u) {
   }
 }
 
+function copyFor(template) {
+  const v = VERSIONS[state.version] || VERSIONS.v1;
+  const custom = state.customHeadline.trim();
+  return {
+    headline: custom || (template === "producto" ? v.short : v.headline),
+    sub: v.sub,
+    badge: v.badge
+  };
+}
+
+function drawVersionBadge(text, rightX, y, u) {
+  if (!text) return;
+  ctx.font = `800 ${22 * u}px Manrope, Segoe UI, sans-serif`;
+  const w = ctx.measureText(text).width + 36 * u;
+  const h = 44 * u;
+  ctx.fillStyle = "rgba(255,255,255,.94)";
+  roundRect(rightX - w, y - h + 6 * u, w, h, h / 2);
+  ctx.fill();
+  drawLabel(text, rightX - w / 2, y - 9 * u, 22 * u, "#0E1116", 800, "center");
+}
+
 function drawFrame() {
   const { W, H, template } = state;
   const u = Math.min(W, H) / 1080;
   const pad = (W > H ? 80 : 72) * u;
   const theme = COLORS[state.color];
+  const copy = copyFor(template);
 
   ctx.clearRect(0, 0, W, H);
   drawCoverFrame();
@@ -238,7 +290,8 @@ function drawFrame() {
   if (template === "producto" && W <= H) {
     drawProductoHero(u);
     drawBrand(pad, 110 * u, u);
-    drawHeadline("Manos libres,\nde verdad", pad, 200 * u, W - pad * 2, 74 * u, u);
+    drawVersionBadge(copy.badge, W - pad, 110 * u, u);
+    drawHeadline(copy.headline, pad, 200 * u, W - pad * 2, 74 * u, u);
 
     const fade = ctx.createLinearGradient(0, H * 0.60, 0, H);
     fade.addColorStop(0, "rgba(8,10,14,0)");
@@ -257,9 +310,10 @@ function drawFrame() {
     /* ---------- horizontal 16:9 ---------- */
     const colW = W * 0.56;
     drawBrand(pad, 110 * u, u);
+    drawVersionBadge(copy.badge, W - pad, 110 * u, u);
     const headSize = 92 * u;
-    const yEnd = drawHeadline("Suelta las manos.\nNo el control.", pad, 210 * u + headSize, colW - pad, headSize, u);
-    drawLabel("Correa de cintura 3 en 1 · 4 colores", pad, yEnd + 96 * u, 34 * u, "#E8EAED", 600);
+    const yEnd = drawHeadline(copy.headline, pad, 210 * u + headSize, colW - pad, headSize, u);
+    drawLabel(copy.sub, pad, yEnd + 96 * u, 34 * u, "#E8EAED", 600);
     if (template === "oferta") drawPricePill(pad, yEnd + 150 * u, u);
 
     const cardW = W * 0.36, cardH = 300 * u;
@@ -273,8 +327,9 @@ function drawFrame() {
   const headTop = H > W * 1.5 ? H * 0.26 : H * 0.16;
 
   drawBrand(pad, 110 * u, u);
-  const yEnd = drawHeadline("Suelta las manos.\nNo el control.", pad, headTop, W - pad * 2, headSize, u);
-  drawLabel("Cinturón + bolso + correa elástica", pad, yEnd + 84 * u, 32 * u, "#E8EAED", 600);
+  drawVersionBadge(copy.badge, W - pad, 110 * u, u);
+  const yEnd = drawHeadline(copy.headline, pad, headTop, W - pad * 2, headSize, u);
+  drawLabel(copy.sub, pad, yEnd + 84 * u, 32 * u, "#E8EAED", 600);
 
   let cursor = yEnd + 140 * u;
   if (template === "oferta") {
@@ -353,15 +408,17 @@ function download(blob, filename) {
 /* ---------- grabación ---------- */
 let recording = false;
 
-async function record() {
-  if (recording) return;
+async function record(opts = {}) {
+  if (recording && !opts.fromQueue) return;
   if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
     toast("Este navegador no permite grabar el canvas. Prueba con Chrome o Edge.");
     return;
   }
   recording = true;
   const btn = $("#recordBtn");
+  const btnAll = $("#recordAllBtn");
   btn.disabled = true;
+  if (btnAll) btnAll.disabled = true;
   const bar = $("#progress");
   const fill = bar.querySelector("span");
   bar.hidden = false;
@@ -397,17 +454,38 @@ async function record() {
     const ext = mime.includes("mp4") ? "mp4" : "webm";
     const blob = new Blob(chunks, { type: mime.split(";")[0] });
     if (!blob.size) throw new Error("la grabación quedó vacía");
-    download(blob, `freeleash-${state.ratio.replace(":", "x")}-${state.color}-${state.template}.${ext}`);
+    download(blob, `freeleash-${state.ratio.replace(":", "x")}-${state.color}-${state.template}-${state.version}.${ext}`);
     const size = blob.size >= 1048576 ? `${(blob.size / 1048576).toFixed(1)} MB` : `${Math.round(blob.size / 1024)} KB`;
-    toast(`Reel listo: ${size} (${ext.toUpperCase()})`);
+    if (!opts.quiet) toast(`Reel ${state.version.toUpperCase()} listo: ${size} (${ext.toUpperCase()})`);
+    return blob;
   } catch (err) {
-    toast("No se pudo grabar: " + err.message);
+    toast("No se pudo grabar " + state.version.toUpperCase() + ": " + err.message);
+    return null;
   } finally {
     recording = false;
     btn.disabled = false;
+    if (btnAll) btnAll.disabled = false;
     bar.hidden = true;
     fill.style.width = "0%";
   }
+}
+
+/* Graba las tres versiones seguidas con el color, formato y plantilla actuales */
+async function recordAllVersions() {
+  if (recording) return;
+  const keys = Object.keys(VERSIONS);
+  const hint = $("#recordHint");
+  for (let i = 0; i < keys.length; i++) {
+    state.version = keys[i];
+    syncVersionUI();
+    drawFrame();
+    if (hint) hint.textContent = `Grabando ${VERSIONS[keys[i]].label} (${i + 1}/${keys.length})…`;
+    const blob = await record({ quiet: true, fromQueue: true });
+    if (!blob) { if (hint) hint.textContent = "Grabación interrumpida"; return; }
+    await sleep(500);
+  }
+  if (hint) hint.textContent = `3 versiones descargadas (${state.duration} s cada una)`;
+  toast("Versiones V1, V2 y V3 descargadas");
 }
 
 /* ---------- portada PNG ---------- */
@@ -415,7 +493,7 @@ function downloadPoster() {
   drawFrame();
   canvas.toBlob((blob) => {
     if (!blob) return toast("No se pudo generar la portada");
-    download(blob, `freeleash-portada-${state.ratio.replace(":", "x")}-${state.color}.png`);
+    download(blob, `freeleash-portada-${state.ratio.replace(":", "x")}-${state.color}-${state.version}.png`);
     toast("Portada descargada");
   }, "image/png");
 }
@@ -423,7 +501,8 @@ function downloadPoster() {
 /* ---------- texto del post ---------- */
 function copyCaption() {
   const c = COLORS[state.color];
-  const text = `Pasea con las manos libres 🐕 Free Leash 3 en 1 en ${c.name}.
+  const v = VERSIONS[state.version] || VERSIONS.v1;
+  const text = `${v.caption} Free Leash 3 en 1 en ${c.name}.
 Bolso con 3 compartimentos, correa elástica antishock y costuras reflectantes.
 $20.00 con impuestos incluidos · Envío gratis.
 #perros #dogwalk #paseo #petlover #freeleash`;
@@ -461,6 +540,21 @@ function bindUI() {
     applySize();
   });
 
+  $("#versions").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-version]");
+    if (!b) return;
+    state.version = b.dataset.version;
+    state.customHeadline = "";
+    $("#headlineInput").value = "";
+    syncVersionUI();
+    drawFrame();
+  });
+
+  $("#headlineInput").addEventListener("input", (e) => {
+    state.customHeadline = e.target.value;
+    drawFrame();
+  });
+
   $("#template").addEventListener("change", (e) => { state.template = e.target.value; drawFrame(); });
   $("#duration").addEventListener("change", (e) => { state.duration = Number(e.target.value); updateFormatNote(); });
   $("#clip").addEventListener("change", (e) => {
@@ -470,7 +564,8 @@ function bindUI() {
     video.play().then(() => video.pause()).catch(() => {});
   });
 
-  $("#recordBtn").addEventListener("click", record);
+  $("#recordBtn").addEventListener("click", () => record());
+  $("#recordAllBtn")?.addEventListener("click", recordAllVersions);
   $("#posterBtn").addEventListener("click", downloadPoster);
   $("#copyBtn").addEventListener("click", copyCaption);
   $("#previewBtn").addEventListener("click", async () => {
@@ -487,11 +582,22 @@ function bindUI() {
   });
 }
 
-window.FLReels = { state, record, drawFrame, pickMime, applySize };
+function syncVersionUI() {
+  document.querySelectorAll("[data-version]").forEach((el) => {
+    const on = el.dataset.version === state.version;
+    el.classList.toggle("is-active", on);
+    el.setAttribute("aria-pressed", String(on));
+  });
+  const hint = $("#versionHint");
+  if (hint) hint.textContent = `${VERSIONS[state.version].label}: ${VERSIONS[state.version].caption}`;
+}
+
+window.FLReels = { state, record, recordAllVersions, drawFrame, pickMime, applySize };
 
 (async function init() {
   preloadProducts();
   bindUI();
+  syncVersionUI();
   if (document.fonts?.ready) await document.fonts.ready;
   video.src = state.clip;
   await new Promise((res) => {

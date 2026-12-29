@@ -57,6 +57,17 @@ ul,ol{margin:0; padding:0}
 .sw:hover{background:#FAF9F5}
 .sw[aria-pressed="true"]{border-color:var(--ink); background:#FAF9F5; box-shadow:0 0 0 2px rgba(14,17,22,.06)}
 
+.versions{display:grid; gap:8px; grid-template-columns:repeat(3,1fr)}
+.ver{display:grid; gap:2px; justify-items:center; padding:10px 6px; border:1px solid var(--line); background:#fff; border-radius:12px; font:inherit; font-size:.85rem; font-weight:800; cursor:pointer; transition:border-color .16s, background .16s, color .16s}
+.ver small{font-size:.66rem; font-weight:600; color:var(--muted); letter-spacing:0}
+.ver:hover{background:#FAF9F5}
+.ver.is-active{border-color:var(--ink); background:var(--ink); color:#fff}
+.ver.is-active small{color:#B9BEC6}
+.verhint{font-size:.74rem; color:var(--muted); margin:0}
+.field{display:grid; gap:6px; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--muted)}
+.field textarea{width:100%; resize:vertical; min-height:60px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; font-size:.85rem; font-weight:500; letter-spacing:0; text-transform:none; color:var(--ink); background:#fff; line-height:1.4}
+.field textarea:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 3px rgba(198,241,53,.5)}
+
 .ratios{display:grid; gap:8px; grid-template-columns:1fr 1fr}
 .chip{display:grid; gap:2px; text-align:left; padding:10px 12px; border:1px solid var(--line); background:#fff; border-radius:12px; font:inherit; font-size:.82rem; font-weight:800; cursor:pointer; transition:border-color .16s, background .16s}
 .chip small{font-size:.68rem; font-weight:600; color:var(--muted); letter-spacing:0}
@@ -94,6 +105,7 @@ select:focus{outline:none; border-color:var(--ink); box-shadow:0 0 0 3px rgba(19
 @media (min-width:560px){
   .actions{grid-template-columns:1fr 1fr}
   .actions .btn:first-child{grid-column:1/-1}
+  .actions .btn:last-child{grid-column:1/-1}
 }
 @media (min-width:980px){
   .studio{grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr); gap:28px; padding-block:28px 56px}
