@@ -4,10 +4,10 @@
    (MP4 si el navegador lo soporta; si no, WebM).
    ========================================================= */
 const COLORS = {
-  verde: { name: "Verde lima", nameEn: "Lime green", hex: "#C6F135", bright: "#C6F135", on: "#0E1116", img: "assets/img/verde.jpg" },
-  azul:  { name: "Azul rey", nameEn: "Royal blue", hex: "#2E6BE6", bright: "#9CBAFF", on: "#FFFFFF", img: "assets/img/azul.jpg" },
-  rosa:  { name: "Rosa fucsia", nameEn: "Fuchsia pink", hex: "#E31C79", bright: "#FF8FC4", on: "#FFFFFF", img: "assets/img/rosa.jpg" },
-  navy:  { name: "Azul marino", nameEn: "Navy", hex: "#1E2A44", bright: "#B7C6FF", on: "#FFFFFF", img: "assets/img/navy.jpg" }
+  verde: { name: "Verde lima", nameEn: "Lime green", hex: "#C6F135", bright: "#C6F135", on: "#0E1116", img: "assets/img/social/verde.jpg" },
+  azul:  { name: "Azul rey", nameEn: "Royal blue", hex: "#2E6BE6", bright: "#9CBAFF", on: "#FFFFFF", img: "assets/img/social/azul.jpg" },
+  rosa:  { name: "Rosa fucsia", nameEn: "Fuchsia pink", hex: "#E31C79", bright: "#FF8FC4", on: "#FFFFFF", img: "assets/img/social/rosa.jpg" },
+  navy:  { name: "Azul marino", nameEn: "Navy", hex: "#1E2A44", bright: "#B7C6FF", on: "#FFFFFF", img: "assets/img/social/navy.jpg" }
 };
 
 /* Tres versiones de copy por idioma: mismo producto, distintos ganchos */
@@ -305,7 +305,7 @@ function drawProductCard(x, y, w, h, u, opts = {}) {
     ctx.clip();
     ctx.fillStyle = "#F1F0EA";
     ctx.fillRect(x + pad, y + pad, box, box);
-    const s = Math.max(box / img.naturalWidth, box / img.naturalHeight);
+    const s = Math.min(box / img.naturalWidth, box / img.naturalHeight);
     const iw = img.naturalWidth * s, ih = img.naturalHeight * s;
     ctx.drawImage(img, x + pad + (box - iw) / 2, y + pad + (box - ih) / 2, iw, ih);
     ctx.restore();
