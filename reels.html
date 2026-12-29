@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Reels por color y formato · Free Leash</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E1116'/%3E%3Cpath d='M20 40c0-8 6-14 14-14s10 4 10 8' stroke='%23C6F135' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='26' r='4' fill='%23C6F135'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/reels.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 64 64" aria-hidden="true" class="brand__mark">
+        <rect width="64" height="64" rx="18" fill="currentColor" />
+        <path d="M20 41c0-9 6-15 14-15s10 4 10 8" stroke="#C6F135" stroke-width="6" fill="none" stroke-linecap="round" />
+        <circle cx="22" cy="26" r="4.5" fill="#C6F135" />
+      </svg>
+      <span class="brand__text">Free<em>Leash</em></span>
+    </a>
+    <nav class="topnav" aria-label="Secciones">
+      <a href="panel.html">Panel</a>
+      <a href="reels.html" aria-current="page">Reels</a>
+      <a href="index.html">Ver tienda</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap studio">
+
+  <section class="stage">
+    <div class="stage__frame" id="stageFrame">
+      <canvas id="canvas" width="1080" height="1920" aria-label="Vista previa del reel"></canvas>
+      <div class="stage__badge" id="sizeBadge">9:16 · 1080×1920</div>
+      <div class="stage__progress" id="progress" hidden><span></span></div>
+    </div>
+    <div class="stage__bar">
+      <button class="btn btn--ghost" type="button" id="previewBtn">Reproducir vista previa</button>
+      <span class="stage__hint" id="recordHint"></span>
+    </div>
+  </section>
+
+  <aside class="controls">
+    <header class="controls__head">
+      <h1>Reels por color</h1>
+      <p>Genera el video en el formato que necesites con el color del producto elegido.</p>
+    </header>
+
+    <fieldset class="group">
+      <legend>Color del producto</legend>
+      <div class="swatches" id="swatches">
+        <button type="button" class="sw" data-color="verde" style="--sw:#C6F135" aria-pressed="true"><span></span>Verde lima</button>
+        <button type="button" class="sw" data-color="azul" style="--sw:#2E6BE6" aria-pressed="false"><span></span>Azul rey</button>
+        <button type="button" class="sw" data-color="rosa" style="--sw:#E31C79" aria-pressed="false"><span></span>Rosa fucsia</button>
+        <button type="button" class="sw" data-color="navy" style="--sw:#1E2A44" aria-pressed="false"><span></span>Azul marino</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Formato</legend>
+      <div class="ratios" id="ratios">
+        <button type="button" class="chip is-active" data-ratio="9:16" data-w="1080" data-h="1920">9:16 <small>Reels / TikTok / Stories</small></button>
+        <button type="button" class="chip" data-ratio="4:5" data-w="1080" data-h="1350">4:5 <small>Feed Instagram</small></button>
+        <button type="button" class="chip" data-ratio="1:1" data-w="1080" data-h="1080">1:1 <small>Feed cuadrado</small></button>
+        <button type="button" class="chip" data-ratio="16:9" data-w="1920" data-h="1080">16:9 <small>YouTube / Web</small></button>
+      </div>
+    </fieldset>
+
+    <div class="row2">
+      <fieldset class="group">
+        <legend>Plantilla</legend>
+        <select id="template">
+          <option value="oferta">Oferta con precio</option>
+          <option value="manos">Manos libres</option>
+          <option value="producto">Solo producto</option>
+        </select>
+      </fieldset>
+      <fieldset class="group">
+        <legend>Duración</legend>
+        <select id="duration">
+          <option value="6">6 segundos</option>
+          <option value="10" selected>10 segundos</option>
+          <option value="15">15 segundos</option>
+        </select>
+      </fieldset>
+    </div>
+
+    <fieldset class="group">
+      <legend>Clip de fondo</legend>
+      <select id="clip">
+        <option value="assets/video/campana-1.mp4">Campaña 1 · paseo</option>
+        <option value="assets/video/campana-2.mp4">Campaña 2 · producto</option>
+      </select>
+    </fieldset>
+
+    <div class="actions">
+      <button class="btn btn--lime btn--big" type="button" id="recordBtn">Grabar y descargar reel</button>
+      <button class="btn btn--ghost" type="button" id="posterBtn">Descargar portada PNG</button>
+      <button class="btn btn--ghost" type="button" id="copyBtn">Copiar texto del post</button>
+    </div>
+
+    <p class="note" id="formatNote"></p>
+
+    <details class="help">
+      <summary>Cómo usarlo</summary>
+      <ol>
+        <li>Elige el color del producto: cambia el acento, el degradado y la tarjeta del producto.</li>
+        <li>Selecciona el formato (9:16, 4:5, 1:1 o 16:9) y la plantilla.</li>
+        <li>Pulsa <strong>Grabar y descargar reel</strong>. La grabación dura lo mismo que el video elegido y se descarga al terminar.</li>
+        <li>Para Instagram o TikTok usa el archivo MP4 si tu navegador lo genera; si descarga WebM, conviértelo con cualquier editor o usa Chrome actualizado.</li>
+      </ol>
+    </details>
+  </aside>
+</main>
+
+<video id="sourceVideo" src="assets/video/campana-1.mp4" muted playsinline preload="auto" style="position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0" aria-hidden="true"></video>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/reels.js" defer></script>
+</body>
+</html>
