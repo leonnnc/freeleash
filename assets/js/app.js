@@ -139,7 +139,7 @@ function renderCart() {
               <h4>Free Leash 3 en 1</h4>
               <p class="citem__color">${c.name}</p>
             </div>
-            <span class="citem__price">${money.format(CONFIG.price * it.qty)}</span>
+            <span class="citem__price">${money.format(Math.round(CONFIG.price * it.qty))}</span>
           </div>
           <div class="citem__bottom">
             <span class="miniqty">
@@ -154,12 +154,8 @@ function renderCart() {
   }).join("");
 
   cartFoot.hidden = false;
-  $("#cartSubtotal").textContent = money.format(cartSubtotal());
   $("#cartShipping").textContent = "Gratis";
-  const meta = stateMeta();
-  $("#cartTax").textContent = isUS() && meta.r > 0
-    ? `${money.format(taxIncluded())} (${meta.c} ${meta.r.toFixed(2)}%)`
-    : "Incluido";
+  $("#cartTax").textContent = "Incluidos";
   $("#cartTotal").textContent = money.format(cartTotal());
 }
 
@@ -278,31 +274,22 @@ $$("[data-close-checkout]").forEach(el => el.addEventListener("click", closeChec
 
 function renderSummary() {
   const total = cartTotal();
-  const round = roundingAdjust();
-  const meta = stateMeta();
-  const tax = taxIncluded();
 
-  const taxRow = isUS() && meta.r > 0
-    ? `<div class="row row--muted"><span>Impuesto de venta incluido (${meta.n} ${meta.r.toFixed(2)}%)</span><span>${money.format(tax)}</span></div>`
-    : `<div class="row row--muted"><span>Impuesto de venta</span><span>${isUS() ? "Sin impuesto estatal" : "Se paga en destino"}</span></div>`;
-
+  // El cliente ve un único total: el impuesto de venta del estado se calcula
+  // por dentro y ya está incluido en el precio final.
   $("#checkoutSummary").innerHTML = `
-    ${cart.map(it => `<div class="row row--muted"><span>${CONFIG.colors[it.color].name} × ${it.qty}</span><span>${money.format(CONFIG.price * it.qty)}</span></div>`).join("")}
-    <div class="row row--muted"><span>Subtotal</span><span>${money.format(cartSubtotal())}</span></div>
+    ${cart.map(it => `<div class="row row--muted"><span>${CONFIG.colors[it.color].name} × ${it.qty}</span></div>`).join("")}
     <div class="row row--muted"><span>Envío</span><span>Gratis</span></div>
-    ${round !== 0 ? `<div class="row row--muted"><span>Redondeo a dólar entero</span><span>${round > 0 ? "+" : "−"}${money.format(Math.abs(round))}</span></div>` : ""}
-    ${taxRow}
+    <div class="row row--muted"><span>Impuestos</span><span>Incluidos</span></div>
     <div class="row row--total"><span>Total a pagar</span><strong>${money.format(total)}</strong></div>`;
 
   $("#checkoutTotal").textContent = money.format(total);
 
   const hint = $("#taxHint");
   if (hint) {
-    hint.innerHTML = !isUS()
-      ? "Los pedidos fuera de EE. UU. no incluyen impuesto de venta; los aranceles de importación se pagan al recibir."
-      : meta.r > 0
-        ? `El precio incluye el impuesto de venta de <strong>${meta.n}</strong> (${meta.r.toFixed(2)}% combinado estado + promedio local): <strong>${money.format(tax)}</strong> de este pedido son impuestos.`
-        : `${meta.n} no cobra impuesto de venta estatal: el total no incluye impuesto.`;
+    hint.textContent = isUS()
+      ? "El total ya incluye los impuestos de venta de tu estado. No se añade nada más al pagar."
+      : "Los pedidos fuera de EE. UU. no incluyen impuesto de venta; los aranceles se pagan al recibir.";
   }
   return total;
 }
@@ -341,7 +328,7 @@ const stateWrap = $("#stateWrap");
 US_STATES.forEach(s => {
   const opt = document.createElement("option");
   opt.value = s.c;
-  opt.textContent = `${s.n} · ${s.r.toFixed(2)}%`;
+  opt.textContent = s.n;
   stateSel.appendChild(opt);
 });
 stateSel.value = CONFIG.defaultState;
