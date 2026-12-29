@@ -383,6 +383,10 @@ h3{font-size:clamp(1.05rem, 1.6vw, 1.28rem); line-height:1.25; letter-spacing:-.
 .drawer__foot{padding:18px 22px 22px; border-top:1px solid var(--line); background:#FCFCFA}
 .row{display:flex; justify-content:space-between; align-items:center; font-size:.95rem; padding:4px 0}
 .row--muted{color:var(--muted); font-size:.82rem}
+.row--total{margin-top:6px; padding-top:10px; border-top:1px dashed var(--line); font-size:1rem}
+.row--total strong{font-size:1.15rem; letter-spacing:-.02em}
+.taxhint{margin:0 0 16px; font-size:.76rem; color:#8A8F98}
+.taxhint strong{color:var(--ink)}
 #checkoutBtn{margin-top:14px}
 .drawer__note{margin-top:12px; font-size:.74rem; color:#8A8F98; text-align:center}
 
@@ -436,6 +440,8 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:#D14343; box
 .success__icon{width:62px; height:62px; border-radius:50%; background:var(--lime); display:grid; place-items:center}
 .success__icon svg{width:30px; height:30px; color:var(--ink)}
 .success p{color:var(--muted); max-width:380px}
+.success__total{color:var(--ink) !important; font-weight:600}
+.success__total strong{font-size:1.1rem}
 
 /* ============ TOAST ============ */
 .toast{

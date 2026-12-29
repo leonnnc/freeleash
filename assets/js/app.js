@@ -4,10 +4,10 @@
    ========================================================= */
 const CONFIG = {
   currency: "USD",
-  price: 19.95,
+  price: 19.95,            // Precio de lista, con impuestos incluidos
   compareAt: 29.95,
-  shippingFlat: 4.95,      // Envío para pedidos de 1 unidad
-  freeShippingFrom: 2,     // Unidades a partir de las cuales el envío es gratis
+  roundTotalToDollar: true, // 1 unidad = $20.00 | 2 unidades = $40.00
+  defaultState: "FL",
   storageKey: "freeleash_cart_v1",
   colors: {
     verde: { name: "Verde lima", hex: "#C6F135", img: "assets/img/verde.jpg" },
@@ -34,7 +34,52 @@ const saveCart = () => {
 
 const cartCount = () => cart.reduce((n, it) => n + it.qty, 0);
 const cartSubtotal = () => cart.reduce((n, it) => n + it.qty * CONFIG.price, 0);
-const shippingCost = () => (cart.length === 0 ? 0 : (cartCount() >= CONFIG.freeShippingFrom ? 0 : CONFIG.shippingFlat));
+
+/* ---------------- Impuesto de venta de EE. UU. ----------------
+   Tasa combinada estado + promedio local (1 de enero de 2026).
+   Fuente: Tax Foundation, "State and Local Sales Tax Rates, 2026"
+   https://taxfoundation.org/data/all/state/sales-tax-rates/
+   El precio de lista ya incluye el impuesto y el total se redondea
+   a dólar entero, así que el cargo es siempre $20.00 por unidad. */
+const US_STATES = [
+  { c: "AL", n: "Alabama", r: 9.46 }, { c: "AK", n: "Alaska", r: 1.82 },
+  { c: "AZ", n: "Arizona", r: 8.52 }, { c: "AR", n: "Arkansas", r: 9.46 },
+  { c: "CA", n: "California", r: 8.99 }, { c: "CO", n: "Colorado", r: 7.89 },
+  { c: "CT", n: "Connecticut", r: 6.35 }, { c: "DE", n: "Delaware", r: 0.00 },
+  { c: "DC", n: "Distrito de Columbia", r: 6.00 }, { c: "FL", n: "Florida", r: 6.98 },
+  { c: "GA", n: "Georgia", r: 7.49 }, { c: "HI", n: "Hawái", r: 4.50 },
+  { c: "ID", n: "Idaho", r: 6.03 }, { c: "IL", n: "Illinois", r: 8.96 },
+  { c: "IN", n: "Indiana", r: 7.00 }, { c: "IA", n: "Iowa", r: 6.94 },
+  { c: "KS", n: "Kansas", r: 8.69 }, { c: "KY", n: "Kentucky", r: 6.00 },
+  { c: "LA", n: "Luisiana", r: 10.11 }, { c: "ME", n: "Maine", r: 5.50 },
+  { c: "MD", n: "Maryland", r: 6.00 }, { c: "MA", n: "Massachusetts", r: 6.25 },
+  { c: "MI", n: "Míchigan", r: 6.00 }, { c: "MN", n: "Minnesota", r: 8.14 },
+  { c: "MS", n: "Misisipi", r: 7.06 }, { c: "MO", n: "Misuri", r: 8.44 },
+  { c: "MT", n: "Montana", r: 0.00 }, { c: "NE", n: "Nebraska", r: 6.98 },
+  { c: "NV", n: "Nevada", r: 8.24 }, { c: "NH", n: "Nuevo Hampshire", r: 0.00 },
+  { c: "NJ", n: "Nueva Jersey", r: 6.60 }, { c: "NM", n: "Nuevo México", r: 7.67 },
+  { c: "NY", n: "Nueva York", r: 8.54 }, { c: "NC", n: "Carolina del Norte", r: 7.00 },
+  { c: "ND", n: "Dakota del Norte", r: 7.09 }, { c: "OH", n: "Ohio", r: 7.29 },
+  { c: "OK", n: "Oklahoma", r: 9.06 }, { c: "OR", n: "Oregón", r: 0.00 },
+  { c: "PA", n: "Pensilvania", r: 6.34 }, { c: "RI", n: "Rhode Island", r: 7.00 },
+  { c: "SC", n: "Carolina del Sur", r: 7.49 }, { c: "SD", n: "Dakota del Sur", r: 6.11 },
+  { c: "TN", n: "Tennessee", r: 9.61 }, { c: "TX", n: "Texas", r: 8.20 },
+  { c: "UT", n: "Utah", r: 7.42 }, { c: "VT", n: "Vermont", r: 6.39 },
+  { c: "VA", n: "Virginia", r: 5.77 }, { c: "WA", n: "Washington", r: 9.51 },
+  { c: "WV", n: "Virginia Occidental", r: 6.59 }, { c: "WI", n: "Wisconsin", r: 5.72 },
+  { c: "WY", n: "Wyoming", r: 5.56 }
+];
+
+let selectedState = CONFIG.defaultState;
+const isUS = () => ($("#countrySel")?.value ?? "US") === "US";
+const stateMeta = () => US_STATES.find(s => s.c === selectedState) || { n: "", r: 0 };
+const taxRate = () => stateMeta().r / 100;
+
+// Total a cobrar: precio de lista (impuesto incluido) redondeado a dólar entero
+const cartTotal = () => cart.length ? Math.round(cartSubtotal()) : 0;
+const roundingAdjust = () => Math.round((cartTotal() - cartSubtotal()) * 100) / 100;
+// Parte del total que corresponde al impuesto (incluido, no se suma)
+const taxIncluded = () => isUS() ? cartTotal() * taxRate() / (1 + taxRate()) : 0;
 
 function addItem(color, qty) {
   const existing = cart.find(it => it.color === color);
@@ -109,8 +154,12 @@ function renderCart() {
 
   cartFoot.hidden = false;
   $("#cartSubtotal").textContent = money.format(cartSubtotal());
-  const ship = shippingCost();
-  $("#cartShipping").textContent = ship === 0 ? "Gratis" : money.format(ship);
+  $("#cartShipping").textContent = "Gratis";
+  const meta = stateMeta();
+  $("#cartTax").textContent = isUS() && meta.r > 0
+    ? `${money.format(taxIncluded())} (${meta.c} ${meta.r.toFixed(2)}%)`
+    : "Incluido";
+  $("#cartTotal").textContent = money.format(cartTotal());
 }
 
 cartBody.addEventListener("click", e => {
@@ -227,13 +276,33 @@ $("#checkoutBtn").addEventListener("click", openCheckout);
 $$("[data-close-checkout]").forEach(el => el.addEventListener("click", closeCheckout));
 
 function renderSummary() {
-  const ship = shippingCost();
-  const total = cartSubtotal() + ship;
+  const total = cartTotal();
+  const round = roundingAdjust();
+  const meta = stateMeta();
+  const tax = taxIncluded();
+
+  const taxRow = isUS() && meta.r > 0
+    ? `<div class="row row--muted"><span>Impuesto de venta incluido (${meta.n} ${meta.r.toFixed(2)}%)</span><span>${money.format(tax)}</span></div>`
+    : `<div class="row row--muted"><span>Impuesto de venta</span><span>${isUS() ? "Sin impuesto estatal" : "Se paga en destino"}</span></div>`;
+
   $("#checkoutSummary").innerHTML = `
     ${cart.map(it => `<div class="row row--muted"><span>${CONFIG.colors[it.color].name} × ${it.qty}</span><span>${money.format(CONFIG.price * it.qty)}</span></div>`).join("")}
-    <div class="row row--muted"><span>Envío</span><span>${ship === 0 ? "Gratis" : money.format(ship)}</span></div>
-    <div class="row"><span>Total</span><strong>${money.format(total)}</strong></div>`;
+    <div class="row row--muted"><span>Subtotal</span><span>${money.format(cartSubtotal())}</span></div>
+    <div class="row row--muted"><span>Envío</span><span>Gratis</span></div>
+    ${round !== 0 ? `<div class="row row--muted"><span>Redondeo a dólar entero</span><span>${round > 0 ? "+" : "−"}${money.format(Math.abs(round))}</span></div>` : ""}
+    ${taxRow}
+    <div class="row row--total"><span>Total a pagar</span><strong>${money.format(total)}</strong></div>`;
+
   $("#checkoutTotal").textContent = money.format(total);
+
+  const hint = $("#taxHint");
+  if (hint) {
+    hint.innerHTML = !isUS()
+      ? "Los pedidos fuera de EE. UU. no incluyen impuesto de venta; los aranceles de importación se pagan al recibir."
+      : meta.r > 0
+        ? `El precio incluye el impuesto de venta de <strong>${meta.n}</strong> (${meta.r.toFixed(2)}% combinado estado + promedio local): <strong>${money.format(tax)}</strong> de este pedido son impuestos.`
+        : `${meta.n} no cobra impuesto de venta estatal: el total no incluye impuesto.`;
+  }
   return total;
 }
 
@@ -254,12 +323,40 @@ checkoutForm.addEventListener("submit", e => {
   }
   const id = "FL-" + Math.floor(10000 + Math.random() * 89999);
   $("#orderId").textContent = id;
+  $("#orderTotal").textContent = money.format(cartTotal());
   checkoutForm.hidden = true;
   successBox.hidden = false;
   cart = [];
   saveCart();
   renderCart();
 });
+
+/* ---------------- Impuestos: selector de estado ---------------- */
+const countrySel = $("#countrySel");
+const stateSel = $("#stateSel");
+const stateWrap = $("#stateWrap");
+
+US_STATES.forEach(s => {
+  const opt = document.createElement("option");
+  opt.value = s.c;
+  opt.textContent = `${s.n} · ${s.r.toFixed(2)}%`;
+  stateSel.appendChild(opt);
+});
+stateSel.value = CONFIG.defaultState;
+
+function syncStateField({ keepSelection = false } = {}) {
+  const us = countrySel.value === "US";
+  stateWrap.hidden = !us;
+  stateSel.required = us;
+  if (us && !stateSel.value) stateSel.value = CONFIG.defaultState;
+  if (!us && !keepSelection) stateSel.value = "";
+  selectedState = us ? (stateSel.value || CONFIG.defaultState) : "";
+  renderCart();
+  if (checkout.classList.contains("is-open")) renderSummary();
+}
+
+countrySel.addEventListener("change", () => syncStateField());
+stateSel.addEventListener("change", () => syncStateField({ keepSelection: true }));
 
 /* ---------------- Toast ---------------- */
 let toastTimer;
@@ -379,5 +476,6 @@ document.addEventListener("keydown", e => {
 
 /* ---------------- Init ---------------- */
 selectColor("verde");
+syncStateField({ keepSelection: true });
 renderCart();
 $("#year").textContent = new Date().getFullYear();

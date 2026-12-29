@@ -20,9 +20,9 @@
 
 <div class="announce">
   <div class="wrap announce__inner">
-    <span>Envío gratis en pedidos desde 2 unidades</span>
+    <span>Impuestos incluidos · Envío gratis</span>
     <span class="dot" aria-hidden="true"></span>
-    <span>Devolución en 30 días</span>
+    <span>Total redondeado: $20.00 por unidad</span>
     <span class="dot" aria-hidden="true"></span>
     <span>4 colores disponibles</span>
   </div>
@@ -163,7 +163,7 @@
           <span class="price__old">$29.95</span>
           <span class="price__tag">Oferta de lanzamiento</span>
         </div>
-        <p class="taxnote">Precio en USD. Impuestos y envío se calculan al finalizar la compra.</p>
+        <p class="taxnote">Precio en USD con impuestos de venta de EE. UU. incluidos. El total se redondea a dólar entero: <strong>1 unidad = $20.00</strong>.</p>
 
         <fieldset class="colors">
           <legend>Color: <strong id="colorName">Verde lima</strong></legend>
@@ -184,7 +184,7 @@
               <button type="button" class="qty__btn" data-step="1" aria-label="Aumentar cantidad">+</button>
             </span>
           </label>
-          <p class="shipline"><span class="dot-live" aria-hidden="true"></span> Envío gratis desde 2 unidades</p>
+          <p class="shipline"><span class="dot-live" aria-hidden="true"></span> Envío gratis · Impuestos incluidos</p>
         </div>
 
         <button class="btn btn--dark btn--block" type="button" id="addToCart">
@@ -214,7 +214,7 @@
         </details>
         <details class="acc">
           <summary>Envíos y devoluciones</summary>
-          <p>Preparamos tu pedido en 24–48 h. Envío gratis desde 2 unidades; el coste exacto se calcula en el checkout según tu dirección. Cambios y devoluciones dentro de 30 días.</p>
+          <p>Preparamos el pedido en 24–48 h con envío gratis en todos los pedidos de EE. UU. Los precios incluyen el impuesto de venta del estado de destino y el total se redondea a dólar entero. Cambios y devoluciones dentro de 30 días.</p>
         </details>
       </div>
     </div>
@@ -511,7 +511,7 @@
   </div>
   <div class="wrap footer__bottom">
     <span>© <span id="year">2026</span> Free Leash. Todos los derechos reservados.</span>
-    <span>Precios en USD · Sitio demostrativo sin pasarela de pago conectada.</span>
+    <span>Precios en USD con impuestos incluidos · <a href="https://taxfoundation.org/data/all/state/sales-tax-rates/" target="_blank" rel="noopener">tasas por estado, Tax Foundation (ene. 2026)</a> · Sitio demostrativo sin pasarela de pago conectada.</span>
   </div>
 </footer>
 
@@ -529,8 +529,10 @@
     <div class="drawer__body" id="cartBody"><!-- items --></div>
 
     <footer class="drawer__foot" id="cartFoot" hidden>
-      <div class="row"><span>Subtotal</span><strong id="cartSubtotal">$0.00</strong></div>
-      <div class="row row--muted"><span>Envío</span><span id="cartShipping">Se calcula en el checkout</span></div>
+      <div class="row row--muted"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
+      <div class="row row--muted"><span>Envío</span><span id="cartShipping">Gratis</span></div>
+      <div class="row row--muted"><span>Impuesto incluido</span><span id="cartTax">Incluido</span></div>
+      <div class="row row--total"><span>Total</span><strong id="cartTotal">$0.00</strong></div>
       <button class="btn btn--dark btn--block" type="button" id="checkoutBtn">Finalizar compra</button>
       <p class="drawer__note">Pago seguro · Devolución en 30 días</p>
     </footer>
@@ -557,26 +559,30 @@
           <label>Ciudad<input name="city" autocomplete="address-level2" required /></label>
           <label>Código postal<input name="zip" autocomplete="postal-code" required /></label>
           <label>País
-            <select name="country" required>
+            <select name="country" id="countrySel" required>
               <option value="">Selecciona…</option>
-              <option>Estados Unidos</option>
-              <option>México</option>
-              <option>Colombia</option>
-              <option>España</option>
-              <option>Chile</option>
-              <option>Argentina</option>
-              <option>Perú</option>
-              <option>Ecuador</option>
-              <option>Otro</option>
+              <option value="US" selected>Estados Unidos</option>
+              <option value="MX">México</option>
+              <option value="CO">Colombia</option>
+              <option value="ES">España</option>
+              <option value="CL">Chile</option>
+              <option value="AR">Argentina</option>
+              <option value="PE">Perú</option>
+              <option value="EC">Ecuador</option>
+              <option value="OT">Otro</option>
             </select>
+          </label>
+          <label id="stateWrap">Estado (EE. UU.)
+            <select name="state" id="stateSel" aria-describedby="taxHint"></select>
           </label>
           <label>Teléfono<input name="phone" type="tel" autocomplete="tel" /></label>
         </div>
 
         <div class="summary" id="checkoutSummary"></div>
+        <p class="taxhint" id="taxHint">Elige tu estado para ver el impuesto de venta incluido en el total.</p>
 
         <button class="btn btn--dark btn--block" type="submit">Confirmar pedido · <span id="checkoutTotal">$0.00</span></button>
-        <p class="drawer__note">Demo sin pasarela conectada: el pedido no se cobra. Conecta Stripe, PayPal o tu checkout real antes de publicar.</p>
+        <p class="drawer__note">Impuestos incluidos según el estado de destino · Total redondeado a dólar entero. Demo sin pasarela conectada: el pedido no se cobra.</p>
       </form>
 
       <div class="success" id="success" hidden>
@@ -585,6 +591,7 @@
         </div>
         <h3>¡Pedido registrado!</h3>
         <p>Tu número de pedido es <strong id="orderId">FL-00000</strong>. Te enviaríamos la confirmación por email.</p>
+        <p class="success__total">Total cobrado: <strong id="orderTotal">$20.00</strong> · impuestos incluidos</p>
         <button class="btn btn--outline" type="button" data-close-checkout>Seguir explorando</button>
       </div>
     </div>
